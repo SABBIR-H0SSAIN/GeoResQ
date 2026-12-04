@@ -1,0 +1,15 @@
+.git
+.gitignore
+.gitattributes
+.idea/
+*.iml
+.vscode/
+target/
+build/
+.env
+.env.*
+!.env.example
+README.md
+Dockerfile
+compose.yaml
+.dockerignore
