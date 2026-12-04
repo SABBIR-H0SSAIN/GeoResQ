@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{auth/shell :: page('Rescue teams', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content team-content">
+    <nav class="team-navigation" aria-label="Admin navigation">
+        <a th:href="@{/account}">Your account</a>
+    </nav>
+    <h1>Rescue teams</h1>
+    <p class="intro" th:if="${#lists.isEmpty(teams)}">No rescue-team profiles have been registered yet.</p>
+    <p class="intro" th:unless="${#lists.isEmpty(teams)}">Open a profile to review its registration details.</p>
+
+    <ul class="team-list" th:unless="${#lists.isEmpty(teams)}">
+        <li th:each="team : ${teams}">
+            <a th:href="@{/admin/teams/{id}(id=${team.id})}">
+                <span th:text="${team.name}"></span>
+                <span th:replace="~{teams/fragments :: status(${team.verification})}"></span>
+            </a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

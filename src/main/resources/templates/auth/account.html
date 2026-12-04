@@ -26,6 +26,10 @@
             </dd>
         </div>
     </dl>
+    <nav class="account-actions" aria-label="Account actions" th:if="${rescueTeam or administrator}">
+        <a th:if="${rescueTeam}" class="secondary-action" th:href="@{/teams/me}">Manage rescue team</a>
+        <a th:if="${administrator}" class="secondary-action" th:href="@{/admin/teams}">Review rescue teams</a>
+    </nav>
     <form method="post" th:action="@{/logout}">
         <button class="primary-action" type="submit">Sign out</button>
     </form>

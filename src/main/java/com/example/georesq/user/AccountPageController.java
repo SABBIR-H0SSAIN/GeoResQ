@@ -18,6 +18,8 @@ class AccountPageController {
     @GetMapping("/account")
     String account(@AuthenticationPrincipal UserPrincipal principal, Model model) {
         model.addAttribute("account", profiles.currentAccount(principal.accountId()));
+        model.addAttribute("rescueTeam", principal.hasRole(RoleName.RESCUE_TEAM));
+        model.addAttribute("administrator", principal.hasRole(RoleName.ADMIN));
         return "auth/account";
     }
 }

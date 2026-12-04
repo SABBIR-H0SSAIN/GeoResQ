@@ -7,6 +7,7 @@ import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.example.georesq.user.RoleName;
 import com.example.georesq.user.UserAccount;
 
 public final class UserPrincipal implements UserDetails, CredentialsContainer {
@@ -31,6 +32,10 @@ public final class UserPrincipal implements UserDetails, CredentialsContainer {
 
     public long accountId() {
         return accountId;
+    }
+
+    public boolean hasRole(RoleName role) {
+        return authorities.contains(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

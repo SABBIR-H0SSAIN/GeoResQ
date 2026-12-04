@@ -347,3 +347,149 @@ select[aria-invalid="true"] {
         align-self: start;
     }
 }
+
+.team-content {
+    width: min(100%, 32rem);
+}
+
+.team-content h1 {
+    overflow-wrap: anywhere;
+}
+
+.team-navigation {
+    margin-bottom: 1rem;
+    font-size: .875rem;
+}
+
+.team-content > .notice {
+    margin-top: 1rem;
+}
+
+.account-actions {
+    margin-bottom: .65rem;
+}
+
+.secondary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: .6rem .9rem;
+    border: 1px solid #98aaa8;
+    border-radius: .55rem;
+    background: #fff;
+    color: var(--accent-dark);
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.secondary-action:hover {
+    background: #edf4f0;
+}
+
+.danger-action {
+    border-color: #c69b97;
+    color: #8a2528;
+}
+
+.danger-action:hover {
+    background: #fff0ee;
+}
+
+.team-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+
+.team-actions .primary-action {
+    width: auto;
+    margin: 0;
+}
+
+.team-status {
+    display: inline-flex;
+    padding: .2rem .5rem;
+    border: 1px solid #d7b46e;
+    border-radius: .4rem;
+    background: #fff3db;
+    color: #744900;
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+.team-status[data-status="VERIFIED"] {
+    border-color: #94bdac;
+    background: #e8f4ee;
+    color: #1a5947;
+}
+
+.team-status[data-status="REJECTED"] {
+    border-color: #d9a5a3;
+    background: #fff0ee;
+    color: #8a2528;
+}
+
+.coordinate-fields {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.coordinate-fields legend {
+    margin-bottom: .25rem;
+    padding: 0;
+    font-weight: 650;
+}
+
+.coordinate-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    margin-top: .6rem;
+}
+
+.coordinate-inputs .field {
+    align-content: start;
+}
+
+.withdraw-team {
+    margin-top: 1.45rem;
+    color: var(--ink-muted);
+    font-size: .9rem;
+}
+
+.withdraw-team summary {
+    width: fit-content;
+    color: #8a2528;
+    cursor: pointer;
+}
+
+.team-list {
+    display: grid;
+    gap: .65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .8rem 1rem;
+    border: 1px solid #d6dfdd;
+    border-radius: .55rem;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.team-list a:hover {
+    background: #edf4f0;
+}

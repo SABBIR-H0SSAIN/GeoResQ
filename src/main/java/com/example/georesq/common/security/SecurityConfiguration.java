@@ -89,6 +89,9 @@ class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers("/api/v1/admin/**", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/teams/**").hasRole("RESCUE_TEAM")
+                        .requestMatchers("/api/v1/teams", "/api/v1/teams/**")
+                        .hasAnyRole("ADMIN", "RESCUE_TEAM")
                         .anyRequest().authenticated())
                 .requestCache(cache -> cache.requestCache(browserRequestCache))
                 .exceptionHandling(errors -> errors
