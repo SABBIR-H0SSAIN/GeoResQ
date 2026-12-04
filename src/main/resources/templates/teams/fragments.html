@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span class="team-status" th:fragment="status(status)"
+      th:attr="data-status=${status.name()}" th:switch="${status.name()}">
+    <span th:case="'PENDING'">Pending review</span>
+    <span th:case="'VERIFIED'">Verified</span>
+    <span th:case="'REJECTED'">Rejected</span>
+</span>
+
+<dl class="account-details" th:fragment="details(team)">
+    <div>
+        <dt>Team name</dt>
+        <dd th:text="${team.name}"></dd>
+    </div>
+    <div>
+        <dt>Contact</dt>
+        <dd th:text="${team.contact}"></dd>
+    </div>
+    <div>
+        <dt>Base coordinates</dt>
+        <dd th:text="${team.baseLatitude + ', ' + team.baseLongitude}"></dd>
+    </div>
+    <div>
+        <dt>Verification</dt>
+        <dd><span th:replace="~{teams/fragments :: status(${team.verification})}"></span></dd>
+    </div>
+    <div>
+        <dt>Availability</dt>
+        <dd th:text="${team.availability.name() == 'AVAILABLE' ? 'Available' : 'Unavailable'}"></dd>
+    </div>
+</dl>
+
+<div th:fragment="messages" th:remove="tag">
+    <p class="notice notice-success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="notice notice-error" role="alert" th:if="${feedback}" th:text="${feedback}"></p>
+</div>
+</body>
+</html>
