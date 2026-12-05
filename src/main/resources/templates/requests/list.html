@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{auth/shell :: page('Emergency Requests', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1>Emergency Requests</h1>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/requests/new}" class="button">New Request</a>
+        </div>
+        <div th:if="${successMessage}" class="notice" th:text="${successMessage}">Success</div>
+        <p th:if="${#lists.isEmpty(requests)}" class="intro">No emergency requests found.</p>
+        <div th:if="${!#lists.isEmpty(requests)}" class="stack">
+            <article th:each="req : ${requests}" class="panel-item">
+                <div>
+                    <strong th:text="'#' + ${req.id} + ' ' + ${req.category}">#1 FLOOD_RESCUE</strong>
+                    <span th:text="${req.status}">PENDING</span>
+                </div>
+                <p th:text="${req.description}">Description</p>
+                <small th:text="${req.peopleCount} + ' people · ' + ${req.latitude} + ', ' + ${req.longitude}"></small>
+                <div>
+                    <a th:href="@{/requests/{id}(id=${req.id})}">View Details</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>
