@@ -9,9 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-/**
- * Proxy that briefly caches public active disaster alerts and evicts on alert mutations.
- */
 @Component
 @Primary
 public class CachingAlertQueryProxy implements ActiveAlertQuery {
