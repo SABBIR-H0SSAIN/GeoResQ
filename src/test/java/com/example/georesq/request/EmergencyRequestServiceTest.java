@@ -48,7 +48,6 @@ class EmergencyRequestServiceTest {
 
 		citizen = mock(UserAccount.class);
 		when(citizen.getId()).thenReturn(1L);
-		when(citizen.getFullName()).thenReturn("Citizen One");
 		when(citizen.getEmail()).thenReturn("c1@example.com");
 		when(citizen.isEnabled()).thenReturn(true);
 		when(citizen.getRoles()).thenReturn(Set.of(citizenRole));
@@ -64,6 +63,7 @@ class EmergencyRequestServiceTest {
 
 	@Test
 	void createStartsInPendingStatus() {
+		when(citizen.getFullName()).thenReturn("Citizen One");
 		when(accountRepository.findById(1L)).thenReturn(Optional.of(citizen));
 		when(requestRepository.save(any(EmergencyRequest.class))).thenAnswer(inv -> {
 			EmergencyRequest req = inv.getArgument(0);

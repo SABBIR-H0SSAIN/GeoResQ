@@ -36,7 +36,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 @EnableMethodSecurity
-class SecurityConfiguration {
+public class SecurityConfiguration {
     @Bean
     PasswordEncoder passwordEncoder() {
         return new AccountPasswordEncoder();
