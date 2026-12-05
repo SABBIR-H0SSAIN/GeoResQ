@@ -73,7 +73,7 @@ public class RescueTeam {
         verification = decision;
     }
 
-    void updateAvailability(TeamAvailability newAvailability) {
+    public void updateAvailability(TeamAvailability newAvailability) {
         availability = newAvailability;
     }
 
