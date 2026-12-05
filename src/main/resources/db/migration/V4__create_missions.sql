@@ -4,6 +4,7 @@ CREATE TABLE missions (
     team_id BIGINT NOT NULL REFERENCES rescue_teams (id) ON DELETE RESTRICT,
     assigned_by_id BIGINT NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
     status VARCHAR(24) NOT NULL DEFAULT 'ASSIGNED',
+    previous_team_availability VARCHAR(16) NOT NULL DEFAULT 'AVAILABLE',
     notes VARCHAR(500),
     version BIGINT NOT NULL DEFAULT 0,
     assigned_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -11,6 +12,9 @@ CREATE TABLE missions (
     completed_at TIMESTAMP WITH TIME ZONE NULL,
     CONSTRAINT ck_missions_status CHECK (
         status IN ('ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'COMPLETED', 'DECLINED', 'CANCELLED')
+    ),
+    CONSTRAINT ck_missions_previous_team_availability CHECK (
+        previous_team_availability IN ('AVAILABLE', 'UNAVAILABLE')
     )
 );
 

@@ -53,19 +53,29 @@ public class MissionEventListener {
 			}
 			case COMPLETED -> {
 				request.setStatus(EmergencyRequestStatus.RESOLVED);
-				if (team.getVerification() == TeamVerification.VERIFIED) {
-					team.updateAvailability(TeamAvailability.AVAILABLE);
-				}
+				restoreTeamAvailability(team, event.previousTeamAvailability());
 			}
 			case DECLINED, CANCELLED -> {
 				request.setStatus(EmergencyRequestStatus.PENDING);
-				if (team.getVerification() == TeamVerification.VERIFIED) {
-					team.updateAvailability(TeamAvailability.AVAILABLE);
-				}
+				restoreTeamAvailability(team, event.previousTeamAvailability());
 			}
 		}
 		requestRepository.save(request);
 		rescueTeamRepository.save(team);
+	}
+
+	/**
+	 * Restores the team's pre-mission availability consistently across all terminal
+	 * mission states (COMPLETED, DECLINED, CANCELLED). A previously UNAVAILABLE or
+	 * non-verified team is never overwritten to AVAILABLE.
+	 */
+	private void restoreTeamAvailability(RescueTeam team, TeamAvailability previousAvailability) {
+		if (previousAvailability == TeamAvailability.AVAILABLE
+				&& team.getVerification() == TeamVerification.VERIFIED) {
+			team.updateAvailability(TeamAvailability.AVAILABLE);
+		} else {
+			team.updateAvailability(TeamAvailability.UNAVAILABLE);
+		}
 	}
 
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)

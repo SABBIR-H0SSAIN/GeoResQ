@@ -123,6 +123,7 @@ public class MissionService {
 				team.getId(),
 				null,
 				MissionStatus.ASSIGNED,
+				mission.getPreviousTeamAvailability(),
 				actor.getUsername(),
 				Instant.now()
 		));
@@ -143,6 +144,7 @@ public class MissionService {
 				saved.getTeam().getId(),
 				previousStatus,
 				saved.getStatus(),
+				saved.getPreviousTeamAvailability(),
 				actor.getUsername(),
 				Instant.now()
 		));

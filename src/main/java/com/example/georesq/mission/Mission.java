@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import com.example.georesq.request.EmergencyRequest;
 import com.example.georesq.team.RescueTeam;
+import com.example.georesq.team.TeamAvailability;
 import com.example.georesq.user.UserAccount;
 
 import jakarta.persistence.Column;
@@ -44,6 +45,10 @@ public class Mission {
 	@Column(nullable = false, length = 24)
 	private MissionStatus status = MissionStatus.ASSIGNED;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "previous_team_availability", nullable = false, length = 16)
+	private TeamAvailability previousTeamAvailability = TeamAvailability.AVAILABLE;
+
 	@Column(length = 500)
 	private String notes;
 
@@ -69,6 +74,9 @@ public class Mission {
 		this.assignedBy = assignedBy;
 		this.notes = notes;
 		this.status = MissionStatus.ASSIGNED;
+		this.previousTeamAvailability = team != null && team.getAvailability() != null
+				? team.getAvailability()
+				: TeamAvailability.UNAVAILABLE;
 	}
 
 	@PreUpdate
@@ -119,6 +127,10 @@ public class Mission {
 
 	public MissionStatus getStatus() {
 		return status;
+	}
+
+	public TeamAvailability getPreviousTeamAvailability() {
+		return previousTeamAvailability;
 	}
 
 	public String getNotes() {
