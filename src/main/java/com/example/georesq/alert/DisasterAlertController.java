@@ -2,6 +2,7 @@ package com.example.georesq.alert;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -25,14 +26,40 @@ import com.example.georesq.common.security.UserPrincipal;
 @RequestMapping("/api/v1")
 class DisasterAlertController {
     private final DisasterAlertService alerts;
+    private final NearbyAlertService nearbyAlerts;
+    private final IpLocationService ipLocations;
 
-    DisasterAlertController(DisasterAlertService alerts) {
+    DisasterAlertController(DisasterAlertService alerts, NearbyAlertService nearbyAlerts,
+            IpLocationService ipLocations) {
         this.alerts = alerts;
+        this.nearbyAlerts = nearbyAlerts;
+        this.ipLocations = ipLocations;
     }
 
     @GetMapping("/public/alerts")
     List<AlertResponse> listActivePublic() {
         return alerts.listActivePublicAlerts();
+    }
+
+    @GetMapping("/public/alerts/nearby")
+    NearbyCheckResponse nearbyPublic(
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng,
+            HttpServletRequest request) {
+        if (lat != null && lng != null) {
+            return new NearbyCheckResponse("COORDINATES", lat, lng, nearbyAlerts.findNearby(lat, lng));
+        }
+        if (lat != null || lng != null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Provide both lat and lng, or omit both for IP lookup.");
+        }
+        return ipLocations.locate(request)
+                .map(coords -> new NearbyCheckResponse(
+                        "IP",
+                        coords.latitude(),
+                        coords.longitude(),
+                        nearbyAlerts.findNearby(coords.latitude(), coords.longitude())))
+                .orElseGet(() -> new NearbyCheckResponse("UNAVAILABLE", null, null, List.of()));
     }
 
     @GetMapping("/public/alerts/{id}")

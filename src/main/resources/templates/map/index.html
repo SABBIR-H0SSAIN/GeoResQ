@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GeoResQ | Disaster Alerts &amp; Public Safety</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        #alert-map { height: 420px; border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">GeoResQ</a>
+        <div class="navbar-nav ms-auto gap-2">
+            <a class="nav-link active" th:href="@{/}">Map &amp; Nearby</a>
+            <a class="nav-link" th:href="@{/alerts}">Active Alerts</a>
+            <a class="nav-link" th:href="@{/announcements}">Safety Info</a>
+            <a class="nav-link" th:href="@{/login}">Login</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <!-- On-site nearby warning banner (populated by one-time location check or IP fallback) -->
+    <div id="nearby-banner" class="alert d-none mb-3" role="alert"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h1 class="h4 mb-1">Active Disaster Map &amp; Public Safety</h1>
+            <p id="location-status" class="text-muted small mb-0">Checking your location for nearby alerts...</p>
+        </div>
+        <button id="recheck-btn" type="button" class="btn btn-outline-primary btn-sm">Check My Location</button>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-2">
+            <div id="alert-map"></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                    <span>Active Disaster Alerts</span>
+                    <a class="small text-decoration-none" th:href="@{/alerts}">View all</a>
+                </div>
+                <div class="card-body">
+                    <p th:if="${#lists.isEmpty(alerts)}" class="text-muted mb-0">No active disaster alerts right now.</p>
+                    <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(alerts)}">
+                        <div class="list-group-item px-0" th:each="alert : ${alerts}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong th:text="${alert.title}">Alert Title</strong>
+                                <span class="badge text-bg-danger" th:text="${alert.severity}">HIGH</span>
+                            </div>
+                            <div class="small text-muted"
+                                 th:text="${alert.disasterType + ' | ' + alert.zoneType + ' (' + alert.radiusMeters + 'm)'}">
+                                FLOOD | CIRCLE
+                            </div>
+                            <p class="small mb-0 mt-1" th:text="${alert.description}">Guidance</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                    <span>Public Safety Announcements</span>
+                    <a class="small text-decoration-none" th:href="@{/announcements}">View all</a>
+                </div>
+                <div class="card-body">
+                    <p th:if="${#lists.isEmpty(announcements)}" class="text-muted mb-0">No safety announcements published.</p>
+                    <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(announcements)}">
+                        <div class="list-group-item px-0" th:each="item : ${announcements}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong th:text="${item.title}">Safety Title</strong>
+                                <span class="badge text-bg-secondary" th:text="${item.priority}">NORMAL</span>
+                            </div>
+                            <p class="small mb-0 mt-1" th:text="${item.body}">Safety instructions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="container py-3 text-center text-muted small border-top mt-4">
+    Academic prototype; not an official government service. In a real emergency in Bangladesh, call <a href="tel:999">999</a>.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:inline="javascript">
+    const activeAlerts = /*[[${alerts}]]*/ [];
+    const map = L.map('alert-map').setView([23.8103, 90.4125], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const severityColor = { LOW: '#0d6efd', MEDIUM: '#ffc107', HIGH: '#fd7e14', CRITICAL: '#dc3545' };
+    let userMarker = null;
+
+    activeAlerts.forEach(a => {
+        const color = severityColor[a.severity] || '#dc3545';
+        const popup = `<strong>${a.title}</strong><br>${a.disasterType} (${a.severity})<br>${a.description}`;
+        if (a.zoneType === 'SQUARE') {
+            const dLat = a.radiusMeters / 111320;
+            const dLng = a.radiusMeters / (111320 * Math.cos(a.centerLatitude * Math.PI / 180));
+            L.rectangle([[a.centerLatitude - dLat, a.centerLongitude - dLng],
+                         [a.centerLatitude + dLat, a.centerLongitude + dLng]], { color, fillOpacity: 0.25 })
+                .bindPopup(popup).addTo(map);
+        } else {
+            L.circle([a.centerLatitude, a.centerLongitude], { radius: a.radiusMeters, color, fillOpacity: 0.25 })
+                .bindPopup(popup).addTo(map);
+        }
+    });
+
+    function showNearbyResult(data) {
+        const statusEl = document.getElementById('location-status');
+        const banner = document.getElementById('nearby-banner');
+        if (data.latitude != null && data.longitude != null) {
+            statusEl.textContent = `Location checked (${data.locationSource}: ${data.latitude.toFixed(4)}, ${data.longitude.toFixed(4)}).`;
+            if (userMarker) map.removeLayer(userMarker);
+            userMarker = L.marker([data.latitude, data.longitude]).addTo(map).bindPopup('Your approximate location');
+            map.setView([data.latitude, data.longitude], 11);
+        } else {
+            statusEl.textContent = 'Location unavailable. Showing all public alerts and safety information.';
+        }
+
+        if (!data.alerts || data.alerts.length === 0) {
+            banner.classList.add('d-none');
+            return;
+        }
+        const top = data.alerts[0];
+        const isInside = top.proximityBand === 'INSIDE';
+        banner.className = `alert ${isInside ? 'alert-danger' : 'alert-warning'} mb-3`;
+        banner.innerHTML = `<strong>${top.proximityBand}: ${top.alert.title}</strong> (${top.alert.severity}, ~${Math.round(top.distanceMeters)} m away) — ${top.alert.description}`;
+    }
+
+    async function fetchNearby(lat, lng) {
+        const url = (lat != null && lng != null)
+            ? `/api/v1/public/alerts/nearby?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`
+            : '/api/v1/public/alerts/nearby';
+        try {
+            const res = await fetch(url);
+            if (res.ok) showNearbyResult(await res.json());
+        } catch (_) {
+            document.getElementById('location-status').textContent = 'Could not check nearby alerts.';
+        }
+    }
+
+    function checkLocationOnce() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                pos => fetchNearby(pos.coords.latitude, pos.coords.longitude),
+                () => fetchNearby(null, null),
+                { timeout: 5000 }
+            );
+        } else {
+            fetchNearby(null, null);
+        }
+    }
+
+    document.getElementById('recheck-btn').addEventListener('click', checkLocationOnce);
+    checkLocationOnce();
+</script>
+</body>
+</html>

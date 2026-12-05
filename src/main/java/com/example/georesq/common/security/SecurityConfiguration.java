@@ -82,13 +82,15 @@ class SecurityConfiguration {
                 .securityContext(context -> context.securityContextRepository(securityContexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
                 .authorizeHttpRequests(access -> access
-                        .requestMatchers("/", "/error", "/register", "/actuator/health", "/favicon.ico",
-                                "/css/**", "/js/**", "/images/**")
+                        .requestMatchers("/", "/alerts", "/announcements", "/error", "/register",
+                                "/actuator/health", "/favicon.ico", "/css/**", "/js/**", "/images/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/login", "/api/v1/auth/csrf", "/api/v1/public/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
-                        .requestMatchers("/api/v1/admin/**", "/admin/**", "/api/v1/alerts", "/api/v1/alerts/**")
+                        .requestMatchers("/api/v1/admin/**", "/admin/**",
+                                "/api/v1/alerts", "/api/v1/alerts/**",
+                                "/api/v1/announcements", "/api/v1/announcements/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/teams/**").hasRole("RESCUE_TEAM")
                         .requestMatchers("/api/v1/teams", "/api/v1/teams/**")
