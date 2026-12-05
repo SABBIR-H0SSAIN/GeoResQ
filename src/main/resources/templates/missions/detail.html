@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{auth/shell :: page('Mission Detail', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1 th:text="'Mission #' + ${mission.id}">Mission #1</h1>
+            <p class="intro" th:text="'Current status: ' + ${mission.status}">Current status: ASSIGNED</p>
+        </div>
+        <div th:if="${successMessage}" class="notice" th:text="${successMessage}">Success</div>
+        <dl class="stack">
+            <dt>Emergency Category</dt>
+            <dd th:text="${mission.category}">FLOOD_RESCUE</dd>
+            <dt>Citizen</dt>
+            <dd th:text="${mission.citizenName}">Citizen</dd>
+            <dt>Assigned Team</dt>
+            <dd th:text="${mission.teamName} + ' (' + ${mission.teamContact} + ')'">Team Alpha</dd>
+            <dt>Incident Coordinates</dt>
+            <dd th:text="${mission.latitude} + ', ' + ${mission.longitude}">22.8456, 89.5403</dd>
+            <dt>People Affected</dt>
+            <dd th:text="${mission.peopleCount}">2</dd>
+            <dt>Description</dt>
+            <dd th:text="${mission.requestDescription}">Description</dd>
+            <dt>Notes</dt>
+            <dd th:text="${mission.notes ?: '—'}">—</dd>
+        </dl>
+
+        <div sec:authorize="hasAnyRole('RESCUE_TEAM','ADMIN')"
+             th:if="${!#lists.isEmpty(mission.allowedNextStatuses)}"
+             class="stack">
+            <h2>Update Mission Status</h2>
+            <div class="actions">
+                <form th:each="nextStatus : ${mission.allowedNextStatuses}"
+                      th:action="@{/missions/{id}/status(id=${mission.id})}"
+                      method="post">
+                    <input type="hidden" name="status" th:value="${nextStatus}">
+                    <button type="submit" class="button" th:text="${nextStatus}">ACCEPTED</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/missions}">Back to Missions</a>
+            <a th:href="@{/missions/{id}/chat(id=${mission.id})}" class="button">Open Mission Chat</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

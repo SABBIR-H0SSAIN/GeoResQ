@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{auth/shell :: page('Admin Mission Assignment', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1>Admin Mission Assignment Queue</h1>
+            <p class="intro">Select a pending request and assign an eligible verified, available rescue team.</p>
+        </div>
+        <div th:if="${successMessage}" class="notice" th:text="${successMessage}">Success</div>
+
+        <div class="stack">
+            <h2>Pending Emergency Requests</h2>
+            <p th:if="${#lists.isEmpty(pendingRequests)}" class="intro">No pending requests in queue.</p>
+            <div th:if="${!#lists.isEmpty(pendingRequests)}" class="stack">
+                <a th:each="req : ${pendingRequests}"
+                   th:href="@{/missions/admin/queue(requestId=${req.id})}"
+                   class="panel-item">
+                    <strong th:text="'#' + ${req.id} + ' ' + ${req.category}">#1 FLOOD_RESCUE</strong>
+                    <span th:text="${req.peopleCount} + ' people'">2 people</span>
+                    <p th:text="${req.description}">Description</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="stack">
+            <h2>Eligible Teams (Ranked by Distance)</h2>
+            <p th:if="${selectedRequestId == null}" class="intro">Select a pending request to see eligible teams.</p>
+            <p th:if="${selectedRequestId != null and #lists.isEmpty(eligibleTeams)}" class="intro">
+                No verified and available rescue teams are currently free.
+            </p>
+            <div th:if="${selectedRequestId != null and !#lists.isEmpty(eligibleTeams)}" class="stack">
+                <article th:each="team : ${eligibleTeams}" class="panel-item">
+                    <div>
+                        <strong th:text="${team.teamName}">Team Alpha</strong>
+                        <span th:text="${team.distanceKm} + ' km · ' + ${team.contact}">2.5 km</span>
+                    </div>
+                    <form th:action="@{/missions/admin/assign}" method="post" class="stack">
+                        <input type="hidden" name="requestId" th:value="${selectedRequestId}">
+                        <input type="hidden" name="teamId" th:value="${team.teamId}">
+                        <input type="text" name="notes" placeholder="Dispatch note (optional)">
+                        <button type="submit" class="button">Assign Team</button>
+                    </form>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

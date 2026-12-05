@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{auth/shell :: page('Mission Chat', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1 th:text="'Mission #' + ${mission.id} + ' Chat'">Mission #1 Chat</h1>
+            <p class="intro" id="missionStatusLabel"
+               th:text="${mission.teamName} + ' — Status: ' + ${mission.status}">Team — ASSIGNED</p>
+        </div>
+
+        <div id="chatFeed" class="stack"
+             th:attr="data-mission-id=${mission.id},
+                      data-csrf-token=${_csrf != null ? _csrf.token : ''},
+                      data-csrf-header=${_csrf != null ? _csrf.headerName : ''}">
+            <p th:if="${#lists.isEmpty(messages)}" class="intro" id="emptyChatHint">
+                No messages yet. Start coordinating below.
+            </p>
+            <article th:each="msg : ${messages}" class="panel-item">
+                <div>
+                    <strong th:text="${msg.senderName}">Sender</strong>
+                    <small th:text="${msg.sentAt}">time</small>
+                </div>
+                <p th:text="${msg.content}">Message body</p>
+            </article>
+        </div>
+
+        <form id="chatForm" class="stack">
+            <label class="field">
+                <span>Message</span>
+                <input id="chatInput" type="text" maxlength="1000" required
+                       placeholder="Write a coordination message...">
+            </label>
+            <div class="actions">
+                <button type="submit" class="button">Send</button>
+                <a th:href="@{/missions/{id}(id=${mission.id})}">Back to Mission</a>
+            </div>
+        </form>
+    </section>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <script th:src="@{/js/mission-chat.js}"></script>
+</main>
+</body>
+</html>
