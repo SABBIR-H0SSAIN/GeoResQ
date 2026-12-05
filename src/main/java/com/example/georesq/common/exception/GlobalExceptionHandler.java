@@ -6,21 +6,24 @@ import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
@@ -45,28 +48,25 @@ public class GlobalExceptionHandler {
 		return problem(HttpStatus.CONFLICT, "Conflict", detail);
 	}
 
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(
+			MethodArgumentNotValidException ex,
+			HttpHeaders headers,
+			HttpStatusCode status,
+			WebRequest request
+	) {
 		ProblemDetail detail = problem(HttpStatus.BAD_REQUEST, "Validation Failed", "One or more fields are invalid.");
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
 		for (FieldError error : ex.getBindingResult().getFieldErrors()) {
 			fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
 		}
 		detail.setProperty("errors", fieldErrors);
-		return detail;
+		return handleExceptionInternal(ex, detail, headers, HttpStatus.BAD_REQUEST, request);
 	}
 
 	@ExceptionHandler({ConstraintViolationException.class, IllegalArgumentException.class})
 	public ProblemDetail handleBadRequest(RuntimeException ex) {
 		return problem(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());
-	}
-
-	@ExceptionHandler(ResponseStatusException.class)
-	public ProblemDetail handleResponseStatus(ResponseStatusException ex) {
-		HttpStatusCode status = ex.getStatusCode();
-		ProblemDetail detail = ProblemDetail.forStatusAndDetail(status, ex.getReason());
-		detail.setProperty("timestamp", Instant.now().toString());
-		return detail;
 	}
 
 	@ExceptionHandler(Exception.class)
