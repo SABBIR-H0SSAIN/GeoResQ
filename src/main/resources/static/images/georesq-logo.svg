@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GeoResQ logo">
+  <defs>
+    <!-- Deep emerald-to-slate brand tile gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b826d"/>
+      <stop offset="50%" stop-color="#00584a"/>
+      <stop offset="100%" stop-color="#0d252d"/>
+    </linearGradient>
+
+    <!-- Subtle radial ambient light behind the shield -->
+    <radialGradient id="ambient-glow" cx="56%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#38d9b8" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#006856" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0d252d" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Top-edge glass rim highlight -->
+    <linearGradient id="rim-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="40%" stop-color="#93e1cd" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.20"/>
+    </linearGradient>
+
+    <!-- Crisp pearl-white shield gradient -->
+    <linearGradient id="shield-grad" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#f2faf7"/>
+      <stop offset="100%" stop-color="#dcf1ea"/>
+    </linearGradient>
+
+    <!-- Subtle right-facet depth overlay on shield -->
+    <linearGradient id="shield-facet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#006856" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#0d252d" stop-opacity="0.075"/>
+    </linearGradient>
+
+    <!-- Deep teal-slate inner map pin gradient -->
+    <linearGradient id="pin-grad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#007561"/>
+      <stop offset="55%" stop-color="#005245"/>
+      <stop offset="100%" stop-color="#0e2c35"/>
+    </linearGradient>
+
+    <!-- Emergency alert coral beacon gradient -->
+    <linearGradient id="beacon-grad" x1="25%" y1="15%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#ff6b57"/>
+      <stop offset="55%" stop-color="#ef4b3a"/>
+      <stop offset="100%" stop-color="#c93022"/>
+    </linearGradient>
+
+    <filter id="shield-shadow" x="-15%" y="-12%" width="130%" height="132%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#06161b" flood-opacity="0.38"/>
+    </filter>
+
+    <filter id="beacon-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#ff5a47" flood-opacity="0.45"/>
+    </filter>
+
+    <clipPath id="tile-clip">
+      <rect x="0" y="0" width="512" height="512" rx="112"/>
+    </clipPath>
+
+    <clipPath id="shield-right-clip">
+      <rect x="256" y="64" width="180" height="390"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded square app icon base -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg-grad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#ambient-glow)"/>
+
+  <!-- Background concentric radar rings & active signal arc -->
+  <g clip-path="url(#tile-clip)">
+    <circle cx="256" cy="226" r="186" fill="none" stroke="#7fe8ce" stroke-opacity="0.16" stroke-width="3"/>
+    <circle cx="256" cy="226" r="236" fill="none" stroke="#7fe8ce" stroke-opacity="0.11" stroke-width="2.5"/>
+    <!-- Crisp upper-right active broadcast arc -->
+    <path d="M 386 78 A 196 196 0 0 1 446 170" fill="none" stroke="#82ecd2" stroke-opacity="0.52" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 412 46 A 238 238 0 0 1 486 154" fill="none" stroke="#82ecd2" stroke-opacity="0.26" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Glass rim highlight -->
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="url(#rim-grad)" stroke-width="6"/>
+
+  <!-- Protective Shield Silhouette -->
+  <g filter="url(#shield-shadow)">
+    <path
+      d="M 256 76
+         C 300 76, 348 90, 384 111
+         C 396 118, 402 130, 402 144
+         L 402 220
+         C 402 302, 350 370, 270 430
+         C 262 436, 250 436, 242 430
+         C 162 370, 110 302, 110 220
+         L 110 144
+         C 110 130, 116 118, 128 111
+         C 164 90, 212 76, 256 76 Z"
+      fill="url(#shield-grad)"/>
+
+    <!-- Subtle right-side geometric facet -->
+    <path
+      d="M 256 76
+         C 300 76, 348 90, 384 111
+         C 396 118, 402 130, 402 144
+         L 402 220
+         C 402 302, 350 370, 270 430
+         C 262 436, 250 436, 242 430
+         C 162 370, 110 302, 110 220
+         L 110 144
+         C 110 130, 116 118, 128 111
+         C 164 90, 212 76, 256 76 Z"
+      fill="url(#shield-facet)"
+      clip-path="url(#shield-right-clip)"/>
+  </g>
+
+  <!-- Crisp Geo-Location Map Pin nested inside the Shield -->
+  <path
+    d="M 256 134
+       C 205.2 134, 164 175.2, 164 226
+       C 164 284, 222 342, 249.2 373
+       C 252.8 377.2, 259.2 377.2, 262.8 373
+       C 290 342, 348 284, 348 226
+       C 348 175.2, 306.8 134, 256 134 Z"
+    fill="url(#pin-grad)"/>
+
+  <!-- Precision Radar Orbital Arcs inside the Map Pin head (cx=256, cy=226) -->
+  <g fill="none" stroke="#80ebd0" stroke-width="8.5" stroke-linecap="round">
+    <!-- Upper-right radar sweep arc (r=58, -75° to +10°) -->
+    <path d="M 271.0 170.0 A 58 58 0 0 1 313.1 236.1"/>
+    <!-- Lower-left counter radar arc (r=58, +105° to +190°) -->
+    <path d="M 241.0 282.0 A 58 58 0 0 1 198.9 215.9" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- Central Emergency Location Beacon inside the Map Pin -->
+  <circle cx="256" cy="226" r="35" fill="#ffffff"/>
+  <g filter="url(#beacon-glow)">
+    <circle cx="256" cy="226" r="20.5" fill="url(#beacon-grad)"/>
+  </g>
+</svg>

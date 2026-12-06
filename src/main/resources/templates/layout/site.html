@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title + ' | GeoResQ'}">GeoResQ</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/georesq-logo.svg}">
     <link rel="icon" type="image/png" sizes="512x512" th:href="@{/images/georesq-logo.png}">
     <th:block th:replace="${assets}"></th:block>
     <link rel="stylesheet" th:href="@{/css/site.css}">
@@ -14,7 +15,7 @@
     <header class="masthead">
         <div class="masthead-inner">
             <a class="site-home" th:href="@{/}" aria-label="GeoResQ home">
-                <img class="brand-mark" th:src="@{/images/georesq-logo.png}" width="32" height="32" alt="">
+                <img class="brand-mark" th:src="@{/images/georesq-logo.svg}" width="32" height="32" alt="">
                 <span>GeoResQ</span>
             </a>
             <nav class="public-navigation" aria-label="Public information">

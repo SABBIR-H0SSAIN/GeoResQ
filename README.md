@@ -1,56 +1,118 @@
-<div align="center">
-
-<img src="src/main/resources/static/images/georesq-logo.png" alt="GeoResQ logo" width="90" />
-
 # GeoResQ
 
-A disaster alert and rescue coordination platform that helps communities view active danger zones, report emergencies, and connect with verified rescue teams in real time while keeping exact citizen addresses private.  
-Built with **Java 21**, **Spring Boot 4.2**, and **PostgreSQL 17**—combining interactive public hazard maps, strict role-based access control, and live team-to-citizen dispatch chat.
+<div align="center">
+
+<img src="src/main/resources/static/images/georesq-logo.svg" alt="GeoResQ logo" width="140" />
+
+<br />
+
+**A modern disaster alert and real-time rescue coordination platform built with Java 21, Spring Boot 4.2, and PostgreSQL 17.**
 
 [![CI](https://github.com/SABBIR-H0SSAIN/GeoResQ/actions/workflows/ci.yml/badge.svg)](https://github.com/SABBIR-H0SSAIN/GeoResQ/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot 4.2.0](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Flyway](https://img.shields.io/badge/Flyway-V1--V7-CC0200?logo=flyway&logoColor=white)
-![Testcontainers](https://img.shields.io/badge/Testcontainers-16_of_63_tests-2496ED?logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-63_passing-2496ED?logo=docker&logoColor=white)
 
-[Features](#features) · [Roles & Security](#roles-and-security) · [Architecture](#architecture) · [Engineering Highlights](#key-engineering-highlights) · [Getting Started & Deployment](#getting-started-and-deployment) · [Testing](#testing)
+<br />
+
+[Features](#features) &nbsp;·&nbsp; [Screenshots](#screenshots) &nbsp;·&nbsp; [Roles & Security](#roles-and-security) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [Getting Started](#getting-started) &nbsp;·&nbsp; [Deployment](#deployment) &nbsp;·&nbsp; [Testing](#testing)
 
 </div>
 
 ## Features
 
-- **Interactive Public Hazard Map & Privacy-Safe Alerts**: Live Leaflet 1.9.4 map displaying circular and rectangular danger zones with severity levels. Visitors can run a one-shot browser location check for nearby alerts with zero stored history (falling back to a 2-second IP lookup if GPS is omitted), while active emergencies appear publicly only as deduplicated **~28 km (0.25-degree)** area markers so exact citizen addresses remain private.
-- **Citizen Emergency Requests**: Authenticated citizens submit categorized help requests with affected people count (1–500), exact coordinates visible only to authorized responders, optional disaster alert linking, and edit/cancel controls while `PENDING`.
-- **Rescue Team Verification & Availability**: Each rescue leader registers one team profile that stays `PENDING` and `UNAVAILABLE` until an administrator verifies it. Profiles support conflict-safe editing (`@Version`, with rejected profiles automatically resubmitted for review), pre-approval withdrawal, and a verified-only `AVAILABLE` / `UNAVAILABLE` toggle.
-- **Distance-Ranked Dispatch & Mission Lifecycle**: Administrators view eligible verified, available teams ranked by geographic (Haversine) distance and assign missions atomically—preventing double-booking at the database level—followed by a strict mission workflow (`ASSIGNED` → `ACCEPTED` → `ON_THE_WAY` → `ARRIVED` → `COMPLETED`, plus safe decline and cancellation paths).
-- **Real-Time Mission Chat with Automatic Fallback**: Citizens, assigned rescue teams, and administrators coordinate in a private WebSocket STOMP chat room with live status pushes that automatically degrade to 4-second HTTP polling when disaster connectivity drops WebSockets.
-- **Admin Dashboard & Safety Announcements**: Real-time overview of 10 operational KPIs, full disaster alert lifecycle management (`DRAFT` → `ACTIVE` → `RESOLVED`), draft-to-published safety announcements, and user account oversight.
+| Feature | What you can do |
+| :--- | :--- |
+| **Hazard map & nearby alerts** | View live circular and rectangular disaster zones on an interactive Leaflet map. Run a one-shot location check with a 2-second IP fallback and zero tracking history. |
+| **Privacy-safe public view** | Public visitors see active emergencies only as deduplicated ~28 km (0.25°) area markers, keeping exact citizen addresses private. |
+| **Emergency requests** | Citizens submit categorized help requests (1–500 people), link active disaster alerts, and edit or cancel requests while `PENDING`. |
+| **Rescue team verification** | Team leaders register one profile with optimistic locking (`@Version`). Verified teams toggle `AVAILABLE` / `UNAVAILABLE` status for dispatch. |
+| **Distance-ranked dispatch** | Admins view verified, available teams ranked by Haversine distance and assign missions atomically with SQL-level double-booking protection. |
+| **Live mission chat** | Citizens, assigned teams, and admins coordinate over private STOMP WebSockets with automatic 4-second HTTP polling fallback. |
+| **Operations dashboard** | Track 10 real-time KPIs, publish disaster alerts (`DRAFT` → `ACTIVE` → `RESOLVED`), post safety announcements, and review user accounts. |
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-public-hazard-map.png" alt="Public Hazard Map" width="100%" />
+</p>
+
+| Admin Operations Dashboard | Distance-Ranked Dispatch Queue |
+| :---: | :---: |
+| ![Admin Dashboard](docs/screenshots/11-admin-dashboard.png) | ![Dispatch Queue](docs/screenshots/12-admin-dispatch-queue.png) |
+| **Citizen Emergency Requests** | **Mission Detail & Coordination** |
+| ![Citizen Requests](docs/screenshots/06-citizen-requests.png) | ![Mission Detail](docs/screenshots/08-mission-detail.png) |
+
+<details>
+<summary><strong>Public Portal & Authentication (4 screenshots)</strong></summary>
+<br />
+
+| Active Disaster Alerts | Disaster Alert Detail |
+| :---: | :---: |
+| ![Active Disaster Alerts](docs/screenshots/02-disaster-alerts.png) | ![Disaster Alert Detail](docs/screenshots/03-alert-detail.png) |
+| **Safety Announcements** | **Sign In** |
+| ![Safety Announcements](docs/screenshots/04-safety-announcements.png) | ![Sign In](docs/screenshots/05-sign-in.png) |
+
+</details>
+
+<details>
+<summary><strong>Citizen & Rescue Team Workflows (3 screenshots)</strong></summary>
+<br />
+
+| Submit Emergency Request | Rescue Team Profile & Availability |
+| :---: | :---: |
+| ![Submit Emergency Request](docs/screenshots/07-citizen-new-request.png) | ![Rescue Team Profile](docs/screenshots/09-rescue-team-profile.png) |
+
+<p align="center">
+  <strong>Rescue Team Missions</strong><br />
+  <img src="docs/screenshots/10-rescue-team-missions.png" alt="Rescue Team Missions" width="75%" />
+</p>
+
+</details>
+
+<details>
+<summary><strong>Admin Management Views (3 screenshots)</strong></summary>
+<br />
+
+| Rescue Team Verification | Manage Disaster Alerts |
+| :---: | :---: |
+| ![Rescue Team Review](docs/screenshots/13-admin-team-review.png) | ![Manage Disaster Alerts](docs/screenshots/14-admin-alerts.png) |
+
+<p align="center">
+  <strong>User Account Oversight</strong><br />
+  <img src="docs/screenshots/15-admin-users.png" alt="User Account Oversight" width="75%" />
+</p>
+
+</details>
 
 ## Roles and Security
 
-GeoResQ separates public disaster awareness from authenticated rescue operations across four roles (`401` means sign-in required; `403` means signed in without permission):
-
-| Capability / Resource | Public Visitor | `CITIZEN` | `RESCUE_TEAM` | `ADMIN` |
+| Capability | Public | `CITIZEN` | `RESCUE_TEAM` | `ADMIN` |
 | :--- | :---: | :---: | :---: | :---: |
 | Public hazard map, active alerts, nearby check, announcements | Read | Read | Read | Read |
-| Self-registration (`CITIZEN` / `RESCUE_TEAM`), sign-in, CSRF | Allow | Allow | Allow | Allow |
-| Submit, edit, or cancel `PENDING` emergency requests | `401` | Own only | `403` | Read/Edit/Cancel |
-| Team profile management, availability toggle, withdraw | `401` | `403` | Own only | Read all / Verify |
-| Eligible team ranking and mission dispatch | `401` | `403` | `403` | Full |
-| Mission details, status updates, and live chat (REST & STOMP) | `401` | Own request (read/chat) | Assigned team | Full |
-| Exact active incident map overlays | `401` | `403` | Assigned active only | All active |
-| Alerts, announcements, dashboard KPIs, user oversight | `401` | `403` | `403` | Full |
+| Self-registration (`CITIZEN` / `RESCUE_TEAM`) & sign-in | Allow | Allow | Allow | Allow |
+| Submit, edit, or cancel `PENDING` emergency requests | `401` | Own | `403` | Full |
+| Team profile management, availability toggle, withdraw | `401` | `403` | Own | Verify / Read |
+| Eligible team ranking & mission dispatch | `401` | `403` | `403` | Full |
+| Mission detail, status updates & live chat (REST + STOMP) | `401` | Own (read/chat) | Assigned | Full |
+| Exact active incident map overlays | `401` | `403` | Assigned only | All active |
+| Alerts, announcements, dashboard KPIs & user oversight | `401` | `403` | `403` | Full |
 
-- **Tamper-Proof Browser Sessions**: Authenticated sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` via `COOKIE_SECURE`) across web pages, the REST API, and WebSocket STOMP connections, with global CSRF protection and fresh session/CSRF token rotation on login.
-- **Safe Account & Password Handling**: Public `ADMIN` registration is rejected (`400`); administrators are seeded idempotently at startup. Emails are normalized to lowercase, passwords use BCrypt (strength 10, rejecting NUL bytes and inputs over 72 UTF-8 bytes), and disabled accounts (`enabled=false`) are blocked at sign-in.
-- **Private Mission Chat & Clean Error Responses**: Every WebSocket `SUBSCRIBE` and `SEND` passes an inbound STOMP channel interceptor verifying destination allowlists and mission participation. API errors return standardized RFC 9457 `ProblemDetail` JSON (`400`/`401`/`403`/`404`/`409`/`500`) without exposing internal stack traces.
+<details>
+<summary><strong>Security Controls</strong></summary>
+<br />
+
+- **Sessions & CSRF** — `HttpOnly`, `SameSite=Lax` cookies (`Secure` via `COOKIE_SECURE`), global CSRF protection, and session/CSRF rotation on login.
+- **Account Safety** — Public `ADMIN` signup rejected (`400`), BCrypt strength 10 (max 72 UTF-8 bytes, no NUL bytes), normalized emails, and disabled-account enforcement.
+- **Private WebSockets & API Errors** — Inbound STOMP channel interceptor verifies mission participation; REST errors return RFC 9457 `ProblemDetail` without stack traces.
+
+</details>
 
 ## Architecture
 
-GeoResQ runs as one unified **Spring Boot 4.2.0** application organized into feature-based modules (**modular monolith**) rather than separate microservices, backed by **PostgreSQL 17** (`Flyway` migrations `V1`–`V7`, `ddl-auto=validate`) and `open-in-view=false` with explicit entity graphs for predictable queries.
-
-### System and Security Architecture
+GeoResQ runs as a **Spring Boot 4.2.0 modular monolith** backed by **PostgreSQL 17** (`Flyway V1–V7`, `ddl-auto=validate`, `open-in-view=false`).
 
 ```mermaid
 flowchart TD
@@ -64,11 +126,11 @@ flowchart TD
         ws_guard["WebSocket Handshake and<br/>STOMP Channel Interceptor"]
     end
     subgraph sg_modules ["Domain Modules"]
-        mod_auth["Auth and User<br/>(Account Factory, BCrypt, Seeder)"]
-        mod_alert["Alert and Announcement<br/>(30s Caching Proxy, Proximity Strategies)"]
+        mod_auth["Auth and User<br/>(BCrypt, Seeder)"]
+        mod_alert["Alert and Announcement<br/>(30s Cache Proxy, Proximity)"]
         mod_req_team["Request and Team<br/>(Ownership RBAC, 0.25 deg Grid)"]
-        mod_mission["Mission and Dashboard<br/>(State Machine, Haversine Dispatch)"]
-        mod_chat["Mission Chat<br/>(STOMP Controller, Simple Broker)"]
+        mod_mission["Mission and Dashboard<br/>(State Machine, Haversine)"]
+        mod_chat["Mission Chat<br/>(STOMP Broker)"]
     end
     subgraph sg_data ["Persistence and Fallback"]
         pg[("PostgreSQL 17<br/>(Flyway V1-V7, Partial Unique Indexes)")]
@@ -85,7 +147,7 @@ flowchart TD
     sec_chain --> mod_chat
     ws_guard --> mod_chat
     mod_mission --> mod_req_team
-    mod_mission -. "AFTER_COMMIT status push" .-> mod_chat
+    mod_mission -. "AFTER_COMMIT push" .-> mod_chat
     mod_auth --> pg
     mod_alert --> pg
     mod_alert -. "missing lat/lng" .-> ip_api
@@ -94,9 +156,9 @@ flowchart TD
     mod_chat --> pg
 ```
 
-Every web visitor, REST API call, and live chat connection passes through a unified security barrier (Spring Security + WebSocket STOMP interceptor) to verify identity and permissions before reaching any feature module, with a fast 2-second IP lookup fallback when a visitor checks nearby alerts without GPS coordinates.
-
-### Domain Data Model
+<details>
+<summary><strong>Domain Data Model (ER Diagram)</strong></summary>
+<br />
 
 ```mermaid
 erDiagram
@@ -151,12 +213,14 @@ erDiagram
     USERS ||--o{ CHAT_MESSAGES : "sends"
     USERS ||--o{ DISASTER_ALERTS : "authors"
     USERS ||--o{ ANNOUNCEMENTS : "publishes"
-    DISASTER_ALERTS |o--o{ EMERGENCY_REQUESTS : "soft-linked via alert_id"
+    DISASTER_ALERTS |o--o{ EMERGENCY_REQUESTS : "soft-linked"
 ```
 
-Nine PostgreSQL tables store accounts, roles, rescue teams, alerts, announcements, help requests, missions, and chat messages, backed by database-level constraints and partial unique indexes that prevent double-booking active requests or teams (`emergency_requests.alert_id` is an indexed soft reference without a foreign key).
+</details>
 
-### Rescue Dispatch and Live Chat Flow
+<details>
+<summary><strong>Rescue Dispatch & Live Chat Sequence</strong></summary>
+<br />
 
 ```mermaid
 sequenceDiagram
@@ -179,25 +243,27 @@ sequenceDiagram
     app->>stomp: AFTER_COMMIT push live status update
     app-->>adm: 201 Created
     team->>app: Update mission status
-    app->>db: Validate state transition, UPDATE (@Version), sync request/team
+    app->>db: Validate transition, UPDATE (@Version), sync state
     db-->>app: Transaction commit
     app->>stomp: AFTER_COMMIT push live status update
     app-->>team: 200 OK
     alt STOMP connected
-        cit->>stomp: Subscribe to mission chat and send message
-        stomp->>app: Channel interceptor verifies participant and persists message
-        stomp-->>team: Broadcast live chat message
+        cit->>stomp: Subscribe and send message
+        stomp->>app: Verify participant and persist message
+        stomp-->>team: Broadcast live message
     else STOMP disconnected (4s HTTP polling fallback)
-        cit->>app: Send chat message via REST API (CSRF)
+        cit->>app: POST chat message via REST (CSRF)
         app->>db: INSERT chat_messages
-        app->>stomp: Broadcast to connected STOMP subscribers
-        team->>app: Poll mission chat history every 4s
+        app->>stomp: Broadcast to connected subscribers
+        team->>app: Poll chat history every 4s
     end
 ```
 
-When a citizen requests help, an administrator assigns the nearest eligible team in one all-or-nothing database transaction before broadcasting live updates; if unstable connectivity drops WebSockets, mission chat automatically falls back to 4-second HTTP polling.
+</details>
 
-### Mission Lifecycle
+<details>
+<summary><strong>Mission Lifecycle State Machine</strong></summary>
+<br />
 
 ```mermaid
 stateDiagram-v2
@@ -214,40 +280,62 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
-Every mission follows a strict real-world sequence from dispatch to completion with safe decline and cancellation exits; invalid jumps return `409 Conflict`, and a `VERIFIED` team returns to `AVAILABLE` upon exit only if it was available before dispatch.
+</details>
 
-## Key Engineering Highlights
+<details>
+<summary><strong>Key Engineering Highlights</strong></summary>
+<br />
 
-| Decision / Pattern | Plain-English Problem & Technical Trade-off |
+| Pattern | Design Rationale |
 | :--- | :--- |
-| **Modular Monolith + ACID Sync** | Keeps mission dispatch, request updates, and team availability consistent inside one database transaction instead of fragile multi-service messaging—running 10 domain modules with `ddl-auto=validate`, `open-in-view=false`, and explicit `@EntityGraph` fetches. |
-| **Strategy + 30s Caching Proxy** | Serves fast nearby-hazard checks without hitting PostgreSQL on every visitor load: pluggable proximity strategies evaluate Haversine (`CIRCLE`) or Chebyshev (`SQUARE`) distance over a 30-second active-alert cache that evicts immediately on `ACTIVE` changes (skipping `DRAFT` edits). |
-| **Partial Unique Indexes + `@Version`** | Stops concurrent double-booking and stale browser overwrites: PostgreSQL partial unique indexes (`uq_missions_active_request`, `uq_missions_active_team`) enforce single active assignment in SQL, while JPA `@Version` catches stale concurrent edits (`409 Conflict`). |
-| **State Machine + `AFTER_COMMIT` Events** | Prevents phantom status notifications if a database write rolls back: an enum-backed state machine validates mission transitions while domain events sync request/team state in-transaction and push live STOMP updates only on `AFTER_COMMIT`. |
-| **Privacy-First Geolocation** | Protects citizen addresses on public maps while giving responders exact coordinates: visitor checks are one-shot with zero stored history, public incident markers snap to deduplicated 0.25-degree (~28 km) grid centers, and exact pins stay restricted to `ADMIN` and assigned `RESCUE_TEAM` members. |
+| **ACID Modular Monolith** | Keeps dispatch, request status, and team availability consistent in one transaction with `ddl-auto=validate`, `open-in-view=false`, and explicit `@EntityGraph` fetches. |
+| **Strategy + 30s Cache Proxy** | Evaluates Haversine (`CIRCLE`) or Chebyshev (`SQUARE`) proximity over a 30s active-alert cache that evicts immediately on `ACTIVE` mutations. |
+| **Partial Unique Indexes + `@Version`** | PostgreSQL partial unique indexes (`uq_missions_active_request`, `uq_missions_active_team`) prevent double-booking while JPA `@Version` catches concurrent edits (`409`). |
+| **State Machine + `AFTER_COMMIT`** | Validates transitions in-domain and broadcasts STOMP updates only after database commit, preventing phantom notifications on rollback. |
+| **Privacy-First Geolocation** | Public markers snap to deduplicated 0.25° (~28 km) grid centers; exact coordinates remain restricted to `ADMIN` and assigned `RESCUE_TEAM` members. |
 
-## Getting Started and Deployment
+</details>
 
-**Prerequisites**: Docker + Docker Compose (recommended), or JDK 21 + PostgreSQL 17 with `./mvnw`.
+## Getting Started
 
-### Local Quick Start (Docker Compose & Maven)
+**Prerequisites:** Docker + Docker Compose (recommended), or JDK 21 + PostgreSQL 17.
 
 ```bash
-# Option 1: Docker Compose (starts PostgreSQL 17 + GeoResQ web app)
+# Option 1: Docker Compose (PostgreSQL 17 + GeoResQ)
 cp .env.example .env && docker compose up --build
 
-# Option 2: Local Maven + PostgreSQL (or ./mvnw spring-boot:test-run for zero-setup Testcontainers)
+# Option 2: Local Maven + PostgreSQL
 docker compose up -d postgres
 DB_URL=jdbc:postgresql://localhost:5432/georesq DB_USERNAME=georesq_user DB_PASSWORD=pass \
   ADMIN_EMAIL=admin@georesq.local ADMIN_PASSWORD=ChangeMe123! ./mvnw spring-boot:run
 ```
 
-Open `http://localhost:8080` in your browser for the GeoResQ hazard map and portal, and verify the health check endpoint reports `{"status":"UP"}`.
+Open `http://localhost:8080` and verify `/actuator/health` reports `{"status":"UP"}`.
 
-### Deployment Guide (Docker / Production)
+## Deployment
+
+### Deploy on Render (Blueprint)
+
+GeoResQ includes a ready-to-use [`render.yaml`](render.yaml) Blueprint that provisions both the Docker web service and a managed PostgreSQL 17 database in one click.
+
+1. Push the repository (including `render.yaml` and `Dockerfile`) to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com), choose **New → Blueprint** and select the **GeoResQ** repository.
+3. Review the services defined in `render.yaml` and click **Apply**.
+4. In the `georesq` web service **Environment** tab, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8–72 UTF-8 bytes) to seed the initial admin account, then redeploy.
+5. Verify `https://<your-service>.onrender.com/actuator/health` returns `{"status":"UP"}`.
+
+| Resource | Type | Configuration in `render.yaml` |
+| :--- | :--- | :--- |
+| **`georesq`** | Web Service (Docker) | Multi-stage `./Dockerfile`, `singapore` region, `/actuator/health`, `COOKIE_SECURE=true`, `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0`, auto-deploy enabled |
+| **`georesq-db`** | PostgreSQL 17 | Database `georesq`, user `georesq_user`, `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` auto-injected into `georesq` |
+
+> **Note:** Render's `free` PostgreSQL plan expires after ~30 days and free web instances sleep on inactivity. Switch to `basic-256mb` (DB) and `starter` (web) for persistent production deployments.
+
+<details>
+<summary><strong>Self-Hosted Docker & Environment Variables</strong></summary>
+<br />
 
 ```bash
-# Build multi-stage image (Maven + JDK 21 builder -> Alpine JRE 21 runtime) and run against PostgreSQL 17
 docker build -t georesq .
 docker run -d --name georesq -p 8080:8080 \
   -e DB_URL=jdbc:postgresql://your-db-host:5432/georesq -e DB_USERNAME=georesq_user -e DB_PASSWORD=strong_db_pass \
@@ -256,36 +344,34 @@ docker run -d --name georesq -p 8080:8080 \
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `georesq`, `georesq_user`, `pass` | Initial PostgreSQL 17 database and credentials in Docker Compose |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/georesq`, `georesq_user`, `""` | Spring DataSource connection for local Maven or container runtime |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `""` (disabled) | Optional idempotent startup admin account (set both or neither; password 8–72 UTF-8 bytes) |
-| `COOKIE_SECURE` | `false` | Marks session cookies `Secure`; set `true` behind HTTPS/TLS |
+| `PORT` | `8080` | HTTP server port (set automatically by Render) |
+| `DB_URL` (or `DB_HOST`, `DB_PORT`, `DB_NAME`) | `jdbc:postgresql://localhost:5432/georesq` | PostgreSQL 17 JDBC connection |
+| `DB_USERNAME`, `DB_PASSWORD` | `georesq_user`, `""` | Database credentials |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `""` (disabled) | Optional idempotent startup admin (8–72 UTF-8 bytes) |
+| `COOKIE_SECURE` | `false` | Marks session cookies `Secure` behind HTTPS/TLS (`true` on Render) |
+| `JAVA_TOOL_OPTIONS` | — | JVM heap tuning (e.g. `-XX:MaxRAMPercentage=75.0` for containers) |
 
-**Production Checklist:**
-- **HTTPS/TLS & Secure Cookies**: Terminate TLS at your reverse proxy or load balancer, enable forwarded headers, and set `COOKIE_SECURE=true`.
-- **Strong Credentials & Managed PostgreSQL 17**: Inject a strong `ADMIN_PASSWORD` and database password via secrets management against managed PostgreSQL 17 (Flyway applies and validates `V1`–`V7` on boot).
-- **Horizontal Scaling**: Externalize HTTP sessions and the 30-second active-alert cache to Redis, and switch the in-memory STOMP broker to RabbitMQ or ActiveMQ before running multiple replicas.
-- **GeoIP, Rate Limiting & Metrics**: Replace plain-HTTP `ip-api.com` lookups with a local GeoIP database (e.g., MaxMind GeoLite2) or HTTPS provider, add rate limiting on public/auth flows, and export Micrometer metrics beyond the health check endpoint.
+</details>
 
 ## Testing
 
-GeoResQ includes **63 automated test cases** across three complementary layers—verifying core distance math and domain rules, web security boundaries, and full end-to-end workflows against a real PostgreSQL 17 database:
-
 ```bash
-./mvnw test    # Surefire suite: 41 tests (40 unit + Spring Boot context IT; Docker required)
-./mvnw verify  # Full suite: 63 tests including @WebMvcTest slices and PostgreSQL 17 Testcontainers
+./mvnw test    # 41 Surefire tests (40 unit + context IT; Docker required)
+./mvnw verify  # Full 63-test suite (@WebMvcTest + PostgreSQL 17 Testcontainers)
 ```
 
-| Test Layer | Count | What It Proves |
+| Layer | Count | Coverage |
 | :--- | ---: | :--- |
-| **Unit tests** (JUnit 5 + Mockito) | 40 | Distance math (Haversine & Chebyshev), 30s alert cache TTL/eviction, alert/team/request/mission business rules, mission state machine, `AFTER_COMMIT` events, and STOMP channel authorization |
-| **Web security slices** (`@WebMvcTest`) | 7 | Role-based `401`/`403`/`409` boundaries, CSRF token enforcement, and HTTP chat fallback broadcasting |
-| **Full-stack integration** (`@SpringBootTest` + PostgreSQL 17 Testcontainers) | 16 | Flyway `V1`–`V7` startup, session/CSRF rotation, negative RBAC checks, circle/square proximity alerts, 0.25-degree public map privacy, and optimistic locking under concurrent updates |
+| **Unit** (JUnit 5 + Mockito) | 40 | Proximity math, 30s cache eviction, domain rules, state machine, `AFTER_COMMIT` events, STOMP auth |
+| **Web Security** (`@WebMvcTest`) | 7 | Role-based `401`/`403`/`409` boundaries, CSRF enforcement, HTTP chat fallback |
+| **Integration** (PostgreSQL 17 Testcontainers) | 16 | Flyway `V1–V7`, session/CSRF rotation, RBAC, circle/square alerts, 0.25° privacy grid, `@Version` concurrency |
 
-GitHub Actions CI automatically runs `./mvnw -B verify` on JDK 21 and verifies the multi-stage Docker image build on every push and pull request targeting `develop` or `main`.
+<details>
+<summary><strong>Manual Acceptance Check (GQ-02: Location Permission Denied)</strong></summary>
+<br />
 
-### Manual Acceptance Test (GQ-02: Browser Location Permission Denied)
+1. Open `http://localhost:8080` with an active alert published and click **Block / Deny** on the browser geolocation prompt.
+2. Confirm the Leaflet map, active alerts, announcements, and navigation remain fully usable.
+3. Confirm no nearby lookup fires, `#nearby-banner` stays hidden, `#location-status` shows `"Location unavailable. Showing all public alerts and safety information."`, and no coordinates are stored or polled.
 
-1. Open the public home page (`http://localhost:8080` or HTTPS) in a browser with an active disaster alert published and click **Block / Deny** when prompted for location access.
-2. Verify the Leaflet map, active alerts, announcements, and navigation remain fully usable.
-3. Verify no nearby lookup is sent, the nearby alert banner stays hidden, the location status message displays `"Location unavailable. Showing all public alerts and safety information."`, and no coordinates are stored or polled.
+</details>

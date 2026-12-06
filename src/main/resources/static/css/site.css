@@ -71,11 +71,12 @@ button, input, textarea, select { font: inherit; }
 }
 .site-home:hover { color: #c4eee3; }
 .brand-mark {
+    display: block;
     flex: none;
     width: 2rem;
     height: 2rem;
     border-radius: .52rem;
-    background: var(--accent-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
 }
 .public-navigation { display: flex; gap: .2rem; }
 .public-navigation a, .site-account {
