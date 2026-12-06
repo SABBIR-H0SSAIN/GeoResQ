@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.example</groupId>
 	<artifactId>georesq</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name>GeoResQ</name>
 	<description>Geo-Location Emergency Alert and Rescue Coordination Platform</description>
 	<url/>
