@@ -1,0 +1,48 @@
+# Render Blueprint for GeoResQ
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy: push this file to the default branch, then in the Render Dashboard
+# choose "New > Blueprint" and select the GeoResQ repository.
+
+databases:
+  - name: georesq-db
+    databaseName: georesq
+    user: georesq_user
+    plan: free # NOTE: Render's free Postgres expires after ~30 days. Use basic-256mb for anything durable.
+    region: singapore
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: georesq
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: georesq-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: georesq-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: georesq-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: georesq-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: georesq-db
+          property: password
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=75.0"
