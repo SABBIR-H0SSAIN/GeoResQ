@@ -2,6 +2,8 @@ package com.example.georesq;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,17 +15,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import com.example.georesq.alert.IpLocationService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -46,6 +52,14 @@ class AlertWorkflowIT {
 
     @Autowired
     private JsonMapper json;
+
+    @MockitoBean
+    private IpLocationService ipLocations;
+
+    @BeforeEach
+    void stubIpLocationUnavailable() {
+        when(ipLocations.locate(any())).thenReturn(Optional.empty());
+    }
 
     @Test
     void publicAlertsAndNearbyAreAccessibleAnonymouslyAndExcludeDraftOrResolvedAlerts() throws Exception {
@@ -208,7 +222,8 @@ class AlertWorkflowIT {
         mvc.perform(get(ADMIN_DASHBOARD).session(admin.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeAlerts").isNumber())
-                .andExpect(jsonPath("$.totalAlerts").isNumber());
+                .andExpect(jsonPath("$.draftAlerts").isNumber())
+                .andExpect(jsonPath("$.resolvedAlerts").isNumber());
     }
 
     private long createAlert(SessionToken admin, Map<String, Object> payload) throws Exception {
