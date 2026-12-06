@@ -129,6 +129,46 @@ class DisasterAlertServiceTests {
         verify(alerts, never()).flush();
     }
 
+    @Test
+    void updatingActiveAlertEvictsCacheWhileDraftUpdateDoesNot() {
+        given(admin.getId()).willReturn(ADMIN_ID);
+        DisasterAlert draft = persisted(new DisasterAlert(admin, REQUEST, NOW));
+        given(alerts.findById(ALERT_ID)).willReturn(Optional.of(draft));
+
+        service.update(ALERT_ID, REQUEST, 0L);
+        verify(activeAlertProxy, never()).evict();
+
+        draft.publish(NOW);
+        service.update(ALERT_ID, REQUEST, 0L);
+        verify(activeAlertProxy).evict();
+    }
+
+    @Test
+    void deletingActiveAlertEvictsCacheWhileDraftDeleteDoesNot() {
+        DisasterAlert draft = persisted(new DisasterAlert(admin, REQUEST, NOW));
+        given(alerts.findById(ALERT_ID)).willReturn(Optional.of(draft));
+
+        service.delete(ALERT_ID);
+        verify(activeAlertProxy, never()).evict();
+
+        draft.publish(NOW);
+        service.delete(ALERT_ID);
+        verify(activeAlertProxy).evict();
+    }
+
+    @Test
+    void missingOrNonActivePublicAlertThrowsNotFound() {
+        given(alerts.findByIdAndStatus(ALERT_ID, AlertStatus.ACTIVE)).willReturn(Optional.empty());
+        assertThatThrownBy(() -> service.getActivePublicAlert(ALERT_ID))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+
+        given(alerts.findById(ALERT_ID)).willReturn(Optional.empty());
+        assertThatThrownBy(() -> service.detail(ALERT_ID))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
     private static DisasterAlert persisted(DisasterAlert alert) {
         ReflectionTestUtils.setField(alert, "id", ALERT_ID);
         ReflectionTestUtils.setField(alert, "version", 0L);
