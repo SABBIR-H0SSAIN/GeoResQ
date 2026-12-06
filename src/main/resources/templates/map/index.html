@@ -95,8 +95,10 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script th:inline="javascript">
+<script>
     const activeAlerts = /*[[${alerts}]]*/ [];
+</script>
+<script>
     const map = L.map('alert-map').setView([23.8103, 90.4125], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors'
@@ -111,8 +113,9 @@
         if (a.zoneType === 'SQUARE') {
             const dLat = a.radiusMeters / 111320;
             const dLng = a.radiusMeters / (111320 * Math.cos(a.centerLatitude * Math.PI / 180));
-            L.rectangle([[a.centerLatitude - dLat, a.centerLongitude - dLng],
-                         [a.centerLatitude + dLat, a.centerLongitude + dLng]], { color, fillOpacity: 0.25 })
+            const southWest = [a.centerLatitude - dLat, a.centerLongitude - dLng];
+            const northEast = [a.centerLatitude + dLat, a.centerLongitude + dLng];
+            L.rectangle([southWest, northEast], { color, fillOpacity: 0.25 })
                 .bindPopup(popup).addTo(map);
         } else {
             L.circle([a.centerLatitude, a.centerLongitude], { radius: a.radiusMeters, color, fillOpacity: 0.25 })
