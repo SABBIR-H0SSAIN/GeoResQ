@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.georesq.common.security.UserPrincipal;
+import com.example.georesq.mission.MissionService;
 import com.example.georesq.request.dto.CreateEmergencyRequestDto;
 import com.example.georesq.request.dto.EmergencyRequestResponse;
 import com.example.georesq.request.dto.UpdateEmergencyRequestDto;
+import com.example.georesq.user.RoleName;
 
 import jakarta.validation.Valid;
 
@@ -23,9 +25,11 @@ import jakarta.validation.Valid;
 public class EmergencyRequestPageController {
 
 	private final EmergencyRequestService requestService;
+	private final MissionService missionService;
 
-	public EmergencyRequestPageController(EmergencyRequestService requestService) {
+	public EmergencyRequestPageController(EmergencyRequestService requestService, MissionService missionService) {
 		this.requestService = requestService;
+		this.missionService = missionService;
 	}
 
 	@GetMapping
@@ -38,7 +42,7 @@ public class EmergencyRequestPageController {
 	public String createForm(Model model) {
 		if (!model.containsAttribute("requestForm")) {
 			model.addAttribute("requestForm", new CreateEmergencyRequestDto(
-					null, EmergencyCategory.FLOOD_RESCUE, "", 1, 22.8456, 89.5403));
+					null, EmergencyCategory.FLOOD_RESCUE, "", 1, null, null));
 		}
 		model.addAttribute("categories", EmergencyCategory.values());
 		return "requests/form";
@@ -67,9 +71,7 @@ public class EmergencyRequestPageController {
 			@AuthenticationPrincipal UserPrincipal actor,
 			Model model
 	) {
-		EmergencyRequestResponse item = requestService.getById(id, actor);
-		model.addAttribute("requestItem", item);
-		model.addAttribute("categories", EmergencyCategory.values());
+		EmergencyRequestResponse item = populateDetail(id, actor, model);
 		model.addAttribute("updateForm", new UpdateEmergencyRequestDto(
 				item.alertId(),
 				item.category(),
@@ -91,8 +93,7 @@ public class EmergencyRequestPageController {
 			RedirectAttributes redirectAttributes
 	) {
 		if (bindingResult.hasErrors()) {
-			model.addAttribute("requestItem", requestService.getById(id, actor));
-			model.addAttribute("categories", EmergencyCategory.values());
+			populateDetail(id, actor, model);
 			return "requests/detail";
 		}
 		requestService.update(id, dto, actor);
@@ -109,5 +110,16 @@ public class EmergencyRequestPageController {
 		requestService.cancel(id, actor);
 		redirectAttributes.addFlashAttribute("successMessage", "Emergency request cancelled.");
 		return "redirect:/requests/" + id;
+	}
+
+	private EmergencyRequestResponse populateDetail(Long id, UserPrincipal actor, Model model) {
+		EmergencyRequestResponse request = requestService.getById(id, actor);
+		model.addAttribute("requestItem", request);
+		model.addAttribute("categories", EmergencyCategory.values());
+		model.addAttribute("canDispatch", actor.hasRole(RoleName.ADMIN)
+				&& request.status() == EmergencyRequestStatus.PENDING);
+		missionService.latestMissionIdForRequest(id, actor)
+				.ifPresent(missionId -> model.addAttribute("missionId", missionId));
+		return request;
 	}
 }

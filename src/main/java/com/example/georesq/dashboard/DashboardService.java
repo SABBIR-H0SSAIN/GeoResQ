@@ -1,5 +1,13 @@
 package com.example.georesq.dashboard;
 
+import java.util.Arrays;
+import java.util.List;
+
+import com.example.georesq.mission.MissionRepository;
+import com.example.georesq.mission.MissionStatus;
+import com.example.georesq.request.EmergencyRequestRepository;
+import com.example.georesq.request.EmergencyRequestStatus;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,11 +25,16 @@ public class DashboardService {
     private final AnnouncementRepository announcements;
     private final RescueTeamRepository teams;
 
+    private final EmergencyRequestRepository requests;
+    private final MissionRepository missions;
+
     public DashboardService(DisasterAlertRepository alerts, AnnouncementRepository announcements,
-            RescueTeamRepository teams) {
+            RescueTeamRepository teams, EmergencyRequestRepository requests, MissionRepository missions) {
         this.alerts = alerts;
         this.announcements = announcements;
         this.teams = teams;
+        this.requests = requests;
+        this.missions = missions;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -33,6 +46,9 @@ public class DashboardService {
                 announcements.countByPublishedTrue(),
                 teams.count(),
                 teams.countByVerification(TeamVerification.VERIFIED),
-                teams.countByVerification(TeamVerification.PENDING));
+                teams.countByVerification(TeamVerification.PENDING),
+                requests.countByStatus(EmergencyRequestStatus.PENDING),
+                missions.countByStatusIn(Arrays.stream(MissionStatus.values()).filter(status -> !status.isTerminal()).toList()),
+                missions.countByStatusIn(List.of(MissionStatus.COMPLETED)));
     }
 }

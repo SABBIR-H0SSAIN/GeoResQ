@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page(${alert.title}, ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <article class="panel">
+        <a th:replace="~{layout/components :: back('Back to active alerts', @{/alerts})}"></a>
+        <div class="page-title">
+            <h1 th:text="${alert.title}"></h1>
+            <span th:replace="~{layout/components :: status(${alert.severity})}"></span>
+        </div>
+        <section class="panel-item stack">
+            <p class="item-meta"
+               th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(alert.disasterType.name()), '_', ' '))}"></p>
+            <p class="long-text" th:text="${alert.description}"></p>
+            <p class="item-meta" th:text="${alert.zoneType.name() == 'SQUARE' ? 'Square zone · ' + alert.radiusMeters + ' m from center to edge' : 'Circular zone · ' + alert.radiusMeters + ' m radius'}"></p>
+            <p class="item-meta" th:text="${'Warning buffer · ' + alert.warningBufferMeters + ' m'}"></p>
+            <div class="actions"><a class="button-secondary" th:href="@{/}">View the disaster map</a></div>
+        </section>
+    </article>
+</main>
+</body>
+</html>

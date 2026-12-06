@@ -76,6 +76,9 @@ public class MissionPageController {
 		Long selectedRequestId = requestId;
 		if (selectedRequestId == null && !pendingRequests.isEmpty()) {
 			selectedRequestId = pendingRequests.get(0).id();
+		} else if (requestId != null && pendingRequests.stream().noneMatch(request -> request.id().equals(requestId))) {
+			model.addAttribute("feedback", "That request is no longer in the pending queue. Select another request.");
+			selectedRequestId = null;
 		}
 		model.addAttribute("selectedRequestId", selectedRequestId);
 		List<EligibleTeamCandidateDto> candidates = selectedRequestId != null

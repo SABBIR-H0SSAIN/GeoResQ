@@ -1,11 +1,9 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page('Review rescue team', ~{::main})}">
+      th:replace="~{layout/site :: page('Review rescue team', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content team-content">
-    <nav class="team-navigation" aria-label="Admin navigation">
-        <a th:href="@{/admin/teams}">Rescue teams</a>
-    </nav>
+<main id="main-content" class="page page-narrow">
+    <a th:replace="~{layout/components :: back('Back to team review', @{/admin/teams})}"></a>
     <h1>Review rescue team</h1>
     <div th:replace="~{teams/fragments :: messages}"></div>
     <dl th:replace="~{teams/fragments :: details(${team})}"></dl>

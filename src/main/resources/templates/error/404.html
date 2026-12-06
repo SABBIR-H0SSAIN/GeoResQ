@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Page not found', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <section class="panel">
+        <h1>Page not found</h1>
+        <p>The page you opened may have moved or been removed.</p>
+        <div class="actions">
+            <a class="button" th:href="@{/}">Go to the public map</a>
+            <a class="button-secondary" th:href="@{/alerts}">View active alerts</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

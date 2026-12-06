@@ -1,5 +1,6 @@
 package com.example.georesq;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -205,6 +207,27 @@ class AlertWorkflowIT {
                 .andExpect(jsonPath("$.alerts[?(@.alert.title=='Square Boundary Alert')]").isEmpty());
 
         mvc.perform(admin.forRequest(patch(ALERTS + "/" + squareId + "/resolve"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void publicMapShowsOnlyCoarseIncidentAreasAndExactCoordinatesStayRestricted() throws Exception {
+        SessionToken citizen = userSession("incident-map-citizen@example.test", "CITIZEN");
+        mvc.perform(withJson(citizen.forRequest(post("/api/v1/requests")), Map.of(
+                        "category", "FLOOD_RESCUE", "peopleCount", 2, "description", "Private incident detail",
+                        "latitude", 22.845641, "longitude", 89.540328)))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("22.875")))
+                .andExpect(content().string(not(containsString("22.845641"))))
+                .andExpect(content().string(not(containsString("Private incident detail"))))
+                .andExpect(content().string(not(containsString("data-incident-endpoint"))));
+        mvc.perform(get("/api/v1/admin/map/emergency-requests").session(citizen.session()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/map/emergency-requests").session(signIn(ADMIN_EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].latitude", hasItem(22.845641)));
     }
 
     @Test

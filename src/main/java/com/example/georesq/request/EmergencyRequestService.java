@@ -98,6 +98,26 @@ public class EmergencyRequestService {
 				.toList();
 	}
 
+    @Transactional(readOnly = true)
+    public List<PublicIncidentArea> listPublicIncidentAreas() {
+        return requestRepository.findByStatusInOrderByCreatedAtDesc(
+                        EnumSet.of(EmergencyRequestStatus.PENDING, EmergencyRequestStatus.ASSIGNED,
+                                EmergencyRequestStatus.IN_PROGRESS))
+                .stream()
+                .map(request -> new PublicIncidentArea(
+                        cellCenter(request.getLatitude(), 90), cellCenter(request.getLongitude(), 180)))
+                .distinct()
+                .toList();
+    }
+
+    private static double cellCenter(double coordinate, double limit) {
+        // A quarter-degree cell identifies an area, never an individual request.
+        return Math.min(limit - 0.125, Math.floor(coordinate * 4) / 4 + 0.125);
+    }
+
+    public record PublicIncidentArea(double latitude, double longitude) {
+    }
+
 	@Transactional(readOnly = true)
 	public List<EmergencyMapMarkerResponse> listAdminExactMapMarkers(UserPrincipal actor) {
 		if (!actor.hasRole(RoleName.ADMIN)) {

@@ -1,61 +1,83 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth/shell :: page('Request Detail', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/site :: page('Request Detail', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content">
+<main id="main-content" class="page page-narrow">
     <section class="panel">
-        <div class="panel-head">
-            <h1 th:text="'Emergency Request #' + ${requestItem.id}">Emergency Request #1</h1>
-            <p class="intro" th:text="'Status: ' + ${requestItem.status}">Status: PENDING</p>
+        <a th:replace="~{layout/components :: back('Back to requests', @{/requests})}"></a>
+        <div class="page-title">
+            <h1 th:text="'Emergency request #' + ${requestItem.id}">Emergency request #1</h1>
+            <span th:replace="~{layout/components :: status(${requestItem.status})}"></span>
         </div>
-        <div th:if="${successMessage}" class="notice" th:text="${successMessage}">Success</div>
-        <dl class="stack">
-            <dt>Citizen</dt>
-            <dd th:text="${requestItem.citizenName}">Citizen</dd>
-            <dt>Category</dt>
-            <dd th:text="${requestItem.category}">FLOOD_RESCUE</dd>
-            <dt>People Affected</dt>
-            <dd th:text="${requestItem.peopleCount}">2</dd>
-            <dt>Coordinates</dt>
-            <dd th:text="${requestItem.latitude} + ', ' + ${requestItem.longitude}">22.8456, 89.5403</dd>
-            <dt>Description</dt>
-            <dd th:text="${requestItem.description}">Details</dd>
+        <div th:if="${successMessage}" class="notice notice-success" role="status" th:text="${successMessage}">Success</div>
+        <dl class="account-details">
+            <div>
+                <dt>Citizen</dt>
+                <dd th:text="${requestItem.citizenName}">Citizen</dd>
+            </div>
+            <div>
+                <dt>Category</dt>
+                <dd th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(requestItem.category.name()), '_', ' '))}">FLOOD_RESCUE</dd>
+            </div>
+            <div>
+                <dt>People affected</dt>
+                <dd th:text="${requestItem.peopleCount}">2</dd>
+            </div>
+            <div>
+                <dt>Coordinates</dt>
+                <dd th:text="${requestItem.latitude} + ', ' + ${requestItem.longitude}">22.8456, 89.5403</dd>
+            </div>
+            <div class="detail-wide">
+                <dt>Description</dt>
+                <dd class="long-text" th:text="${requestItem.description}">Details</dd>
+            </div>
         </dl>
 
-        <div th:if="${requestItem.status.name() == 'PENDING'}" class="stack">
-            <h2>Edit Pending Request</h2>
+        <div class="actions" th:if="${missionId != null or canDispatch}">
+            <a class="button" th:if="${missionId != null}" th:href="@{/missions/{id}(id=${missionId})}">View latest mission</a>
+            <a class="button-secondary" th:if="${canDispatch}"
+               th:href="@{/missions/admin/queue(requestId=${requestItem.id})}">Open in dispatch queue</a>
+        </div>
+        <section th:if="${requestItem.status.name() == 'PENDING'}" class="form-panel stack">
+            <h2>Edit pending request</h2>
             <form th:action="@{/requests/{id}/edit(id=${requestItem.id})}" th:object="${updateForm}" method="post" class="stack">
                 <label class="field">
                     <span>Category</span>
                     <select th:field="*{category}">
-                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(cat.name()), '_', ' '))}"></option>
                     </select>
+                    <small class="field-error" th:errors="*{category}"></small>
                 </label>
                 <label class="field">
-                    <span>People Count</span>
+                    <span>People affected</span>
                     <input type="number" min="1" max="500" th:field="*{peopleCount}">
+                    <small class="field-error" th:errors="*{peopleCount}"></small>
                 </label>
+                <fieldset class="coordinate-fields">
+                    <legend>Incident location</legend>
+                    <div class="coordinate-inputs">
+                        <label class="field">
+                            <span>Latitude</span>
+                            <input type="number" step="any" th:field="*{latitude}">
+                            <small class="field-error" th:errors="*{latitude}"></small>
+                        </label>
+                        <label class="field">
+                            <span>Longitude</span>
+                            <input type="number" step="any" th:field="*{longitude}">
+                            <small class="field-error" th:errors="*{longitude}"></small>
+                        </label>
+                    </div>
+                </fieldset>
                 <label class="field">
-                    <span>Latitude</span>
-                    <input type="number" step="any" th:field="*{latitude}">
-                </label>
-                <label class="field">
-                    <span>Longitude</span>
-                    <input type="number" step="any" th:field="*{longitude}">
-                </label>
-                <label class="field">
-                    <span>Description</span>
+                    <span>What happened?</span>
                     <textarea rows="3" th:field="*{description}"></textarea>
+                    <small class="field-error" th:errors="*{description}"></small>
                 </label>
-                <button type="submit" class="button">Save Changes</button>
+                <div class="actions"><button type="submit" class="button">Save changes</button></div>
             </form>
             <form th:action="@{/requests/{id}/cancel(id=${requestItem.id})}" method="post">
-                <button type="submit" class="button-secondary">Cancel Request</button>
+                <button type="submit" class="button-secondary danger-action">Cancel request</button>
             </form>
-        </div>
-
-        <div class="actions">
-            <a th:href="@{/requests}">Back to List</a>
-        </div>
+        </section>
     </section>
 </main>
 </body>

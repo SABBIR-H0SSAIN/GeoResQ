@@ -19,4 +19,6 @@ public interface EmergencyRequestRepository extends JpaRepository<EmergencyReque
 
 	@EntityGraph(attributePaths = "citizen")
 	List<EmergencyRequest> findByStatusInOrderByCreatedAtDesc(Collection<EmergencyRequestStatus> statuses);
+
+	long countByStatus(EmergencyRequestStatus status);
 }
