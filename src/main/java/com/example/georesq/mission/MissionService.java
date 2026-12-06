@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -169,6 +170,14 @@ public class MissionService {
 		Mission mission = findMissionOrThrow(missionId);
 		assertCanViewMission(mission, actor);
 		return MissionResponse.from(mission);
+	}
+
+	@Transactional(readOnly = true)
+	public Optional<Long> latestMissionIdForRequest(Long requestId, UserPrincipal actor) {
+		return missionRepository.findFirstByRequestIdOrderByAssignedAtDescIdDesc(requestId).map(mission -> {
+			assertCanViewMission(mission, actor);
+			return mission.getId();
+		});
 	}
 
 	@Transactional(readOnly = true)

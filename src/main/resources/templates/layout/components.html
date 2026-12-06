@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<a th:fragment="back(label, destination)" class="page-back" th:href="${destination}">
+    <span aria-hidden="true">←</span>
+    <span th:text="${label}">Back</span>
+</a>
+<span class="status" th:fragment="status(value)" th:attr="data-status=${value}"
+      th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(value.toString()), '_', ' '))}"></span>
+</body>
+</html>

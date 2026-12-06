@@ -1,17 +1,14 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page('Your rescue team', ~{::main})}">
+      th:replace="~{layout/site :: page('Your rescue team', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content team-content">
-    <nav class="team-navigation" aria-label="Team navigation">
-        <a th:href="@{/account}">Your account</a>
-    </nav>
+<main id="main-content" class="page page-narrow">
     <h1>Your rescue team</h1>
     <div th:replace="~{teams/fragments :: messages}"></div>
 
-    <div th:if="${team == null}">
+    <div class="panel-item stack" th:if="${team == null}">
         <p class="intro">Register your team's contact details and base location for administrator review.</p>
-        <a class="secondary-action" th:href="@{/teams/register}">Register your team</a>
+        <div class="actions"><a class="button" th:href="@{/teams/register}">Register your team</a></div>
     </div>
 
     <div th:if="${team != null}">

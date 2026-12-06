@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page('Your account', ~{::main})}">
+      th:replace="~{layout/site :: page('Your account', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content">
+<main id="main-content" class="page page-narrow">
     <h1>Your account</h1>
+    <div th:replace="~{teams/fragments :: messages}"></div>
     <dl class="account-details">
         <div>
             <dt>Full name</dt>
@@ -26,13 +27,12 @@
             </dd>
         </div>
     </dl>
-    <nav class="account-actions" aria-label="Account actions" th:if="${rescueTeam or administrator}">
-        <a th:if="${rescueTeam}" class="secondary-action" th:href="@{/teams/me}">Manage rescue team</a>
-        <a th:if="${administrator}" class="secondary-action" th:href="@{/admin/teams}">Review rescue teams</a>
-    </nav>
-    <form method="post" th:action="@{/logout}">
-        <button class="primary-action" type="submit">Sign out</button>
-    </form>
+    <div class="actions">
+        <a class="button" th:href="@{/account/edit}">Edit account details</a>
+        <form method="post" th:action="@{/logout}">
+            <button class="button-secondary" type="submit">Sign out</button>
+        </form>
+    </div>
 </main>
 </body>
 </html>

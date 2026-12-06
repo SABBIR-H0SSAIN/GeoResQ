@@ -1,31 +1,38 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page('Mission Chat', ~{::main})}">
+      th:replace="~{layout/site :: page('Mission chat', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content">
+<main id="main-content" class="page page-narrow">
     <section class="panel">
+        <a th:replace="~{layout/components :: back('Back to mission', @{/missions/{id}(id=${mission.id})})}"></a>
         <div class="panel-head">
-            <h1 th:text="'Mission #' + ${mission.id} + ' Chat'">Mission #1 Chat</h1>
-            <p class="intro" id="missionStatusLabel"
-               th:text="${mission.teamName} + ' — Status: ' + ${mission.status}">Team — ASSIGNED</p>
+            <h1 th:text="'Mission #' + ${mission.id} + ' chat'">Mission #1 chat</h1>
+            <div class="chat-context">
+                <p class="intro" th:text="${mission.teamName}">Rescue team</p>
+                <div id="missionStatusLabel" role="status">
+                    <span th:replace="~{layout/components :: status(${mission.status})}"></span>
+                </div>
+            </div>
         </div>
 
-        <div id="chatFeed" class="stack"
+        <p id="chatConnection" role="status">Connecting to live chat…</p>
+        <div id="chatFeed" aria-label="Mission messages" role="log" class="stack"
              th:attr="data-mission-id=${mission.id},
                       data-csrf-token=${_csrf != null ? _csrf.token : ''},
                       data-csrf-header=${_csrf != null ? _csrf.headerName : ''}">
             <p th:if="${#lists.isEmpty(messages)}" class="intro" id="emptyChatHint">
                 No messages yet. Start coordinating below.
             </p>
-            <article th:each="msg : ${messages}" class="panel-item">
+            <article th:each="msg : ${messages}" class="panel-item" th:attr="data-message-id=${msg.id}">
                 <div>
                     <strong th:text="${msg.senderName}">Sender</strong>
-                    <small th:text="${msg.sentAt}">time</small>
+                    <time th:attr="datetime=${msg.sentAt}" th:text="${msg.sentAt}"></time>
                 </div>
                 <p th:text="${msg.content}">Message body</p>
             </article>
         </div>
 
+        <p id="chatError" role="alert" hidden></p>
         <form id="chatForm" class="stack">
             <label class="field">
                 <span>Message</span>
@@ -34,12 +41,11 @@
             </label>
             <div class="actions">
                 <button type="submit" class="button">Send</button>
-                <a th:href="@{/missions/{id}(id=${mission.id})}">Back to Mission</a>
             </div>
         </form>
     </section>
-    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
-    <script th:src="@{/js/mission-chat.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js" defer></script>
+    <script th:src="@{/js/mission-chat.js}" defer></script>
 </main>
 </body>
 </html>

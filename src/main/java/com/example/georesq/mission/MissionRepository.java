@@ -28,7 +28,11 @@ public interface MissionRepository extends JpaRepository<Mission, Long> {
 	@EntityGraph(attributePaths = {"request", "request.citizen", "team", "team.leader"})
 	List<Mission> findByRequestCitizenIdOrderByAssignedAtDesc(Long citizenId);
 
+	Optional<Mission> findFirstByRequestIdOrderByAssignedAtDescIdDesc(Long requestId);
+
 	boolean existsByRequestIdAndStatusIn(Long requestId, Collection<MissionStatus> statuses);
 
 	boolean existsByTeamIdAndStatusIn(Long teamId, Collection<MissionStatus> statuses);
+
+	long countByStatusIn(Collection<MissionStatus> statuses);
 }

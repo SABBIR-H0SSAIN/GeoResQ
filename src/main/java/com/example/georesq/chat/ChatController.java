@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,9 +22,11 @@ import jakarta.validation.Valid;
 public class ChatController {
 
 	private final ChatService chatService;
+	private final SimpMessagingTemplate messagingTemplate;
 
-	public ChatController(ChatService chatService) {
+	public ChatController(ChatService chatService, SimpMessagingTemplate messagingTemplate) {
 		this.chatService = chatService;
+		this.messagingTemplate = messagingTemplate;
 	}
 
 	@GetMapping("/api/v1/missions/{id}/messages")
@@ -41,6 +44,7 @@ public class ChatController {
 			@AuthenticationPrincipal UserPrincipal actor
 	) {
 		ChatMessageResponse saved = chatService.saveMessage(id, dto, actor);
+		messagingTemplate.convertAndSend("/topic/missions/" + id + "/chat", saved);
 		return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 	}
 }

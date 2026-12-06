@@ -1,14 +1,21 @@
 package com.example.georesq;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.http.MediaType.TEXT_HTML;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
@@ -55,6 +62,35 @@ class AuthenticationWorkflowIT {
 
     @Autowired
     private PasswordEncoder passwords;
+
+    @Test
+    void browserSignInOpensEachRolesWorkPageAndHighlightsItsNavigation() throws Exception {
+        String citizenEmail = "browser-workspace-citizen@example.test";
+        String teamEmail = "browser-workspace-team@example.test";
+        register(citizenEmail, "CITIZEN").andExpect(status().isCreated());
+        register(teamEmail, "RESCUE_TEAM").andExpect(status().isCreated());
+
+        MockHttpSession citizen = sessionOf(signInFromBrowser(citizenEmail, null)
+                .andExpect(redirectedUrl("/requests")).andReturn());
+        mvc.perform(get("/requests/new").session(citizen))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"location\">My requests")))
+                .andExpect(content().string(not(containsString("Dispatch queue"))));
+        signInFromBrowser(teamEmail, null).andExpect(redirectedUrl("/teams/me"));
+        signInFromBrowser(ADMIN_EMAIL, null).andExpect(redirectedUrl("/admin/dashboard"));
+    }
+
+    @Test
+    void browserSignInReturnsToAnAuthorizedPageOpenedBeforeSignIn() throws Exception {
+        String email = "browser-saved-request@example.test";
+        register(email, "CITIZEN").andExpect(status().isCreated());
+        MvcResult requestedPage = mvc.perform(get("/account/edit").accept(TEXT_HTML))
+                .andExpect(redirectedUrl("/login"))
+                .andReturn();
+
+        signInFromBrowser(email, sessionOf(requestedPage))
+                .andExpect(header().string("Location", startsWith("http://localhost/account/edit")));
+    }
 
     @Test
     void citizenRegistrationReturns201AndStoresOnlyABcryptHash() throws Exception {
@@ -210,6 +246,12 @@ class AuthenticationWorkflowIT {
 
     private MockHttpSession signIn(String email) throws Exception {
         return sessionOf(login(email, PASSWORD, csrfToken(null)).andExpect(status().isOk()).andReturn());
+    }
+
+    private ResultActions signInFromBrowser(String email, MockHttpSession session) throws Exception {
+        return mvc.perform(csrfToken(session).forRequest(post("/login"))
+                .param("email", email)
+                .param("password", PASSWORD));
     }
 
     private SessionToken teamSession(String email) throws Exception {

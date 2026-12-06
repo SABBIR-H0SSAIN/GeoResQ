@@ -3,9 +3,13 @@ package com.example.georesq.chat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,6 +47,21 @@ class ChatControllerIT {
 
 	@MockitoBean
 	private UserDetailsService userDetailsService;
+
+    @MockitoBean
+    private SimpMessagingTemplate messagingTemplate;
+
+    @Test
+    void httpFallbackAlsoDeliversTheSavedMessageToLiveSubscribers() throws Exception {
+        UserPrincipal principal = principalWithRole(1L, "citizen@example.com", RoleName.CITIZEN);
+        var saved = new ChatMessageResponse(1L, 10L, 1L, "Citizen", "citizen@example.com", "Test reply", Instant.now());
+        when(chatService.saveMessage(eq(10L), any(), any())).thenReturn(saved);
+
+        mockMvc.perform(post("/api/v1/missions/10/messages").with(user(principal)).with(csrf())
+                        .contentType(APPLICATION_JSON).content("{\"content\":\"Test reply\"}"))
+                .andExpect(status().isCreated());
+        verify(messagingTemplate).convertAndSend("/topic/missions/10/chat", saved);
+    }
 
 	@Test
 	void authorizedParticipantGetsChatHistory() throws Exception {

@@ -1,11 +1,9 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page(${team == null ? 'Register your team' : 'Edit team profile'}, ~{::main})}">
+      th:replace="~{layout/site :: page(${team == null ? 'Register your team' : 'Edit team profile'}, ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content team-content">
-    <nav class="team-navigation" aria-label="Team navigation">
-        <a th:href="@{/teams/me}">Your rescue team</a>
-    </nav>
+<main id="main-content" class="page page-narrow">
+    <a th:replace="~{layout/components :: back('Back to my team', @{/teams/me})}"></a>
     <h1 th:text="${team == null ? 'Register your team' : 'Edit team profile'}"></h1>
     <p class="intro">Enter the team's contact details and the coordinates of its usual base.</p>
     <div th:replace="~{teams/fragments :: messages}"></div>
@@ -13,7 +11,7 @@
         <a th:href="@{/teams/{id}/edit(id=${team.id})}">Reload latest profile</a>
     </p>
 
-    <form class="auth-form" method="post" th:object="${teamProfile}"
+    <form class="auth-form form-panel" method="post" th:object="${teamProfile}"
           th:action="${team == null} ? @{/teams/register} : @{/teams/{id}/edit(id=${team.id})}">
         <input th:if="${team != null}" type="hidden" name="version" th:value="${editVersion}">
         <div class="field">

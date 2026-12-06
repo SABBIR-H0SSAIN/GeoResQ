@@ -1,54 +1,55 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GeoResQ | Admin Dashboard</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/}">GeoResQ</a>
-        <div class="navbar-nav ms-auto gap-2">
-            <a class="nav-link" th:href="@{/}">Map</a>
-            <a class="nav-link active" th:href="@{/admin/dashboard}">Dashboard</a>
-            <a class="nav-link" th:href="@{/admin/teams}">Teams</a>
-            <a class="nav-link" th:href="@{/account}">Account</a>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Admin dashboard', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <div class="page-title">
+        <div class="panel-head">
+            <h1>Admin dashboard</h1>
+            <p class="intro">Review incoming requests, track missions, and manage public updates.</p>
         </div>
+        <a class="button" th:href="@{/missions/admin/queue}">Open dispatch queue</a>
     </div>
-</nav>
-<main class="container py-4">
-    <h1 class="h4 mb-3">Admin Monitoring Dashboard</h1>
-    <div class="row g-3">
-        <div class="col-sm-6 col-lg-3">
-            <div class="card shadow-sm"><div class="card-body">
-                <div class="text-muted small">Active Alerts</div>
-                <div class="h3 mb-0 text-danger" th:text="${summary.activeAlerts}">0</div>
-            </div></div>
+
+    <section class="dashboard-section">
+        <h2>Rescue operations</h2>
+        <div class="metric-grid">
+            <a class="panel-item metric" th:href="@{/requests}">
+                <span class="metric-value" th:text="${summary.pendingRequests}">0</span>
+                <span class="metric-label">Pending emergency requests</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/missions}">
+                <span class="metric-value" th:text="${summary.activeMissions}">0</span>
+                <span class="metric-label">Active missions</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/missions}">
+                <span class="metric-value" th:text="${summary.completedMissions}">0</span>
+                <span class="metric-label">Completed missions</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/teams}">
+                <span class="metric-value" th:text="${summary.verifiedTeams + ' / ' + summary.pendingTeams}">0 / 0</span>
+                <span class="metric-label">Verified / pending teams</span>
+            </a>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card shadow-sm"><div class="card-body">
-                <div class="text-muted small">Draft / Resolved Alerts</div>
-                <div class="h3 mb-0" th:text="${summary.draftAlerts + ' / ' + summary.resolvedAlerts}">0 / 0</div>
-            </div></div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Public information</h2>
+        <div class="metric-grid">
+            <a class="panel-item metric" th:href="@{/admin/alerts}">
+                <span class="metric-value" th:text="${summary.activeAlerts}">0</span>
+                <span class="metric-label">Active alerts</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/alerts}">
+                <span class="metric-value" th:text="${summary.draftAlerts + ' / ' + summary.resolvedAlerts}">0 / 0</span>
+                <span class="metric-label">Draft / resolved alerts</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/announcements}">
+                <span class="metric-value" th:text="${summary.publishedAnnouncements}">0</span>
+                <span class="metric-label">Published announcements</span>
+            </a>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card shadow-sm"><div class="card-body">
-                <div class="text-muted small">Published Announcements</div>
-                <div class="h3 mb-0 text-primary" th:text="${summary.publishedAnnouncements}">0</div>
-            </div></div>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card shadow-sm"><div class="card-body">
-                <div class="text-muted small">Verified / Pending Teams</div>
-                <div class="h3 mb-0 text-success" th:text="${summary.verifiedTeams + ' / ' + summary.pendingTeams}">0 / 0</div>
-            </div></div>
-        </div>
-    </div>
+    </section>
 </main>
-<footer class="container py-3 text-center text-muted small border-top mt-4">
-    Academic prototype; not an official government service. In a real emergency in Bangladesh, call <a href="tel:999">999</a>.
-</footer>
 </body>
 </html>

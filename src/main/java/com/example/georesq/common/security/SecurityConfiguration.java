@@ -82,17 +82,16 @@ public class SecurityConfiguration {
                 .securityContext(context -> context.securityContextRepository(securityContexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
                 .authorizeHttpRequests(access -> access
-                        .requestMatchers("/", "/alerts", "/announcements", "/error", "/register",
+                        .requestMatchers("/", "/alerts", "/alerts/*", "/announcements", "/error", "/register",
                                 "/actuator/health", "/favicon.ico", "/css/**", "/js/**", "/images/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/login", "/api/v1/auth/csrf", "/api/v1/public/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
-                        .requestMatchers("/api/v1/admin/**", "/admin/**",
+                        .requestMatchers("/api/v1/admin/**", "/admin/**", "/missions/admin/**",
                                 "/api/v1/alerts", "/api/v1/alerts/**",
                                 "/api/v1/announcements", "/api/v1/announcements/**")
                         .hasRole("ADMIN")
-                        .requestMatchers("/api/v1/admin/**", "/admin/**", "/missions/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/requests/**", "/requests/**").hasAnyRole("CITIZEN", "ADMIN")
                         .requestMatchers("/api/v1/missions/mine/**").hasRole("RESCUE_TEAM")
                         .requestMatchers("/api/v1/missions/**", "/missions/**", "/ws/**").authenticated()
@@ -105,7 +104,8 @@ public class SecurityConfiguration {
                         .defaultAuthenticationEntryPointFor(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), api)
                         .defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/login"), browser))
                 .formLogin(login -> login.loginPage("/login").loginProcessingUrl("/login")
-                        .usernameParameter("email").defaultSuccessUrl("/account").permitAll())
+                        .usernameParameter("email")
+                        .successHandler(new WorkspaceLoginSuccessHandler(browserRequestCache)).permitAll())
                 .logout(logout -> logout.logoutRequestMatcher(new OrRequestMatcher(apiLogout, browserLogout))
                         .defaultLogoutSuccessHandlerFor(
                                 new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT), apiLogout));

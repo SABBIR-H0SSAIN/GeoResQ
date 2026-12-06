@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<span class="team-status" th:fragment="status(status)"
+<span class="status" th:fragment="status(status)"
       th:attr="data-status=${status.name()}" th:switch="${status.name()}">
     <span th:case="'PENDING'">Pending review</span>
     <span th:case="'VERIFIED'">Verified</span>

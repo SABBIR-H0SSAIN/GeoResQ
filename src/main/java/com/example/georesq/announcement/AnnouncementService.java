@@ -74,6 +74,11 @@ public class AnnouncementService {
         announcements.flush();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    public AnnouncementResponse detail(long id) {
+        return AnnouncementResponse.from(find(id));
+    }
+
     private Announcement find(long id) {
         return announcements.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Announcement not found."));

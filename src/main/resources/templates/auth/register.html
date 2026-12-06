@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{auth/shell :: page('Create an account', ~{::main})}">
+      th:replace="~{layout/site :: page('Create an account', ~{::main}, ~{})}">
 <body>
-<main id="main-content" class="auth-content">
+<main id="main-content" class="page entry-page">
     <h1>Create an account</h1>
     <p class="intro">Register as a citizen or a rescue team.</p>
     <p class="notice notice-error" role="alert" th:if="${registrationError}" th:text="${registrationError}"></p>
 
-    <form class="auth-form" method="post" th:action="@{/register}" th:object="${registration}">
+    <form class="auth-form form-panel" method="post" th:action="@{/register}" th:object="${registration}">
         <div class="field">
             <label for="fullName">Full name</label>
             <input type="text" th:field="*{fullName}" autocomplete="name" maxlength="120"
