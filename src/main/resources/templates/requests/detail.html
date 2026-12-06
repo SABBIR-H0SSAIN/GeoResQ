@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth/shell :: page('Request Detail', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1 th:text="'Emergency Request #' + ${requestItem.id}">Emergency Request #1</h1>
+            <p class="intro" th:text="'Status: ' + ${requestItem.status}">Status: PENDING</p>
+        </div>
+        <div th:if="${successMessage}" class="notice" th:text="${successMessage}">Success</div>
+        <dl class="stack">
+            <dt>Citizen</dt>
+            <dd th:text="${requestItem.citizenName}">Citizen</dd>
+            <dt>Category</dt>
+            <dd th:text="${requestItem.category}">FLOOD_RESCUE</dd>
+            <dt>People Affected</dt>
+            <dd th:text="${requestItem.peopleCount}">2</dd>
+            <dt>Coordinates</dt>
+            <dd th:text="${requestItem.latitude} + ', ' + ${requestItem.longitude}">22.8456, 89.5403</dd>
+            <dt>Description</dt>
+            <dd th:text="${requestItem.description}">Details</dd>
+        </dl>
+
+        <div th:if="${requestItem.status.name() == 'PENDING'}" class="stack">
+            <h2>Edit Pending Request</h2>
+            <form th:action="@{/requests/{id}/edit(id=${requestItem.id})}" th:object="${updateForm}" method="post" class="stack">
+                <label class="field">
+                    <span>Category</span>
+                    <select th:field="*{category}">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>People Count</span>
+                    <input type="number" min="1" max="500" th:field="*{peopleCount}">
+                </label>
+                <label class="field">
+                    <span>Latitude</span>
+                    <input type="number" step="any" th:field="*{latitude}">
+                </label>
+                <label class="field">
+                    <span>Longitude</span>
+                    <input type="number" step="any" th:field="*{longitude}">
+                </label>
+                <label class="field">
+                    <span>Description</span>
+                    <textarea rows="3" th:field="*{description}"></textarea>
+                </label>
+                <button type="submit" class="button">Save Changes</button>
+            </form>
+            <form th:action="@{/requests/{id}/cancel(id=${requestItem.id})}" method="post">
+                <button type="submit" class="button-secondary">Cancel Request</button>
+            </form>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/requests}">Back to List</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

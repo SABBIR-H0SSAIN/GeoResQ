@@ -36,7 +36,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 @EnableMethodSecurity
-class SecurityConfiguration {
+public class SecurityConfiguration {
     @Bean
     PasswordEncoder passwordEncoder() {
         return new AccountPasswordEncoder();
@@ -92,6 +92,10 @@ class SecurityConfiguration {
                                 "/api/v1/alerts", "/api/v1/alerts/**",
                                 "/api/v1/announcements", "/api/v1/announcements/**")
                         .hasRole("ADMIN")
+                        .requestMatchers("/api/v1/admin/**", "/admin/**", "/missions/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/requests/**", "/requests/**").hasAnyRole("CITIZEN", "ADMIN")
+                        .requestMatchers("/api/v1/missions/mine/**").hasRole("RESCUE_TEAM")
+                        .requestMatchers("/api/v1/missions/**", "/missions/**", "/ws/**").authenticated()
                         .requestMatchers("/teams/**").hasRole("RESCUE_TEAM")
                         .requestMatchers("/api/v1/teams", "/api/v1/teams/**")
                         .hasAnyRole("ADMIN", "RESCUE_TEAM")

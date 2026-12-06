@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth/shell :: page('Submit Emergency Request', ~{::main})}">
+<body>
+<main id="main-content" class="auth-content">
+    <section class="panel">
+        <div class="panel-head">
+            <h1>Submit Emergency Request</h1>
+            <p class="intro">Share your emergency category, people count, and coordinates for dispatch.</p>
+        </div>
+        <form th:action="@{/requests}" th:object="${requestForm}" method="post" class="stack">
+            <label class="field">
+                <span>Category</span>
+                <select th:field="*{category}">
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                </select>
+                <small class="field-error" th:errors="*{category}"></small>
+            </label>
+            <label class="field">
+                <span>People Affected</span>
+                <input type="number" min="1" max="500" th:field="*{peopleCount}">
+                <small class="field-error" th:errors="*{peopleCount}"></small>
+            </label>
+            <label class="field">
+                <span>Latitude</span>
+                <input type="number" step="any" th:field="*{latitude}">
+                <small class="field-error" th:errors="*{latitude}"></small>
+            </label>
+            <label class="field">
+                <span>Longitude</span>
+                <input type="number" step="any" th:field="*{longitude}">
+                <small class="field-error" th:errors="*{longitude}"></small>
+            </label>
+            <label class="field">
+                <span>Situation Description</span>
+                <textarea rows="4" th:field="*{description}" placeholder="Describe the emergency and landmarks..."></textarea>
+                <small class="field-error" th:errors="*{description}"></small>
+            </label>
+            <div class="actions">
+                <button type="submit" class="button">Submit Request</button>
+                <a th:href="@{/requests}" class="button-secondary">Back to Requests</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
