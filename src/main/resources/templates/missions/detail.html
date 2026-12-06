@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/site :: page('Mission Detail', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <section class="panel">
+        <a th:replace="~{layout/components :: back('Back to missions', @{/missions})}"></a>
+        <div class="page-title">
+            <h1 th:text="'Mission #' + ${mission.id}">Mission #1</h1>
+            <span th:replace="~{layout/components :: status(${mission.status})}"></span>
+        </div>
+        <div th:if="${successMessage}" class="notice notice-success" role="status" th:text="${successMessage}">Success</div>
+        <div class="actions">
+            <a th:href="@{/missions/{id}/chat(id=${mission.id})}" class="button">Open mission chat</a>
+            <a class="button-secondary" sec:authorize="hasAnyRole('ADMIN','CITIZEN')"
+               th:href="@{/requests/{id}(id=${mission.requestId})}">View emergency request</a>
+        </div>
+        <dl class="account-details">
+            <div>
+                <dt>Emergency category</dt>
+                <dd th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(mission.category.name()), '_', ' '))}">FLOOD_RESCUE</dd>
+            </div>
+            <div>
+                <dt>Citizen</dt>
+                <dd th:text="${mission.citizenName}">Citizen</dd>
+            </div>
+            <div>
+                <dt>Assigned team</dt>
+                <dd th:text="${mission.teamName} + ' (' + ${mission.teamContact} + ')'">Team Alpha</dd>
+            </div>
+            <div>
+                <dt>Incident coordinates</dt>
+                <dd th:text="${mission.latitude} + ', ' + ${mission.longitude}">22.8456, 89.5403</dd>
+            </div>
+            <div>
+                <dt>People affected</dt>
+                <dd th:text="${mission.peopleCount}">2</dd>
+            </div>
+            <div class="detail-wide">
+                <dt>Description</dt>
+                <dd class="long-text" th:text="${mission.requestDescription}">Description</dd>
+            </div>
+            <div class="detail-wide">
+                <dt>Notes</dt>
+                <dd class="long-text" th:text="${mission.notes ?: '—'}">—</dd>
+            </div>
+        </dl>
+
+        <div sec:authorize="hasAnyRole('RESCUE_TEAM','ADMIN')"
+             th:if="${!#lists.isEmpty(mission.allowedNextStatuses)}"
+             class="panel-item stack">
+            <h2>Update mission status</h2>
+            <div class="actions">
+                <form th:each="nextStatus : ${mission.allowedNextStatuses}"
+                      th:action="@{/missions/{id}/status(id=${mission.id})}"
+                      method="post">
+                    <input type="hidden" name="status" th:value="${nextStatus}">
+                    <button type="submit" class="button-secondary"
+                            th:classappend="${nextStatus.name() == 'DECLINED' or nextStatus.name() == 'CANCELLED' ? 'danger-action' : ''}"
+                            th:switch="${nextStatus.name()}">
+                        <span th:case="'ACCEPTED'">Accept mission</span>
+                        <span th:case="'ON_THE_WAY'">Mark on the way</span>
+                        <span th:case="'ARRIVED'">Mark arrived</span>
+                        <span th:case="'COMPLETED'">Complete mission</span>
+                        <span th:case="'DECLINED'">Decline mission</span>
+                        <span th:case="'CANCELLED'">Cancel mission</span>
+                        <span th:case="*" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(nextStatus.name()), '_', ' '))}"></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>

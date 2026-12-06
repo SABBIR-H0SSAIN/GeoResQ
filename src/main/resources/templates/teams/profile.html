@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Your rescue team', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <h1>Your rescue team</h1>
+    <div th:replace="~{teams/fragments :: messages}"></div>
+
+    <div class="panel-item stack" th:if="${team == null}">
+        <p class="intro">Register your team's contact details and base location for administrator review.</p>
+        <div class="actions"><a class="button" th:href="@{/teams/register}">Register your team</a></div>
+    </div>
+
+    <div th:if="${team != null}">
+        <p class="intro" th:switch="${team.verification.name()}">
+            <span th:case="'PENDING'">An administrator will review your profile before you can set your team as available.</span>
+            <span th:case="'REJECTED'">Update your profile to submit it for another review.</span>
+            <span th:case="'VERIFIED'">Keep your profile and availability up to date.</span>
+        </p>
+        <dl th:replace="~{teams/fragments :: details(${team})}"></dl>
+
+        <div class="team-actions">
+            <a class="secondary-action" th:href="@{/teams/{id}/edit(id=${team.id})}">Edit profile</a>
+            <form method="post" th:if="${team.verification.name() == 'VERIFIED'}"
+                  th:action="@{/teams/{id}/availability(id=${team.id})}">
+                <button class="primary-action" type="submit" name="availability"
+                        th:value="${team.availability.name() == 'AVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE'}"
+                        th:text="${team.availability.name() == 'AVAILABLE' ? 'Set unavailable' : 'Set available'}"></button>
+            </form>
+        </div>
+
+        <details class="withdraw-team" th:if="${team.verification.name() != 'VERIFIED'}">
+            <summary>Withdraw profile</summary>
+            <p>This removes the current profile. You can register the team again later.</p>
+            <form method="post" th:action="@{/teams/{id}/withdraw(id=${team.id})}">
+                <button class="secondary-action danger-action" type="submit">Confirm withdrawal</button>
+            </form>
+        </details>
+    </div>
+</main>
+</body>
+</html>

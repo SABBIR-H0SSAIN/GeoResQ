@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Rescue teams', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <h1>Rescue teams</h1>
+    <p class="empty-state" th:if="${#lists.isEmpty(teams)}">No rescue-team profiles have been registered yet.</p>
+    <p class="intro" th:unless="${#lists.isEmpty(teams)}">Open a profile to review its registration details.</p>
+
+    <ul class="team-list" th:unless="${#lists.isEmpty(teams)}">
+        <li th:each="team : ${teams}">
+            <a class="panel-item" th:href="@{/admin/teams/{id}(id=${team.id})}">
+                <span th:text="${team.name}"></span>
+                <span th:replace="~{teams/fragments :: status(${team.verification})}"></span>
+            </a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

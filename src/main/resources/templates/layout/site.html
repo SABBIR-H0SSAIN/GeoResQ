@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org"
+      th:fragment="page(title, content, assets)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' | GeoResQ'}">GeoResQ</title>
+    <link rel="icon" type="image/png" sizes="512x512" th:href="@{/images/georesq-logo.png}">
+    <th:block th:replace="${assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body th:with="path=${pagePath ?: ''},dispatch=${#strings.startsWith(path, '/missions/admin/')}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <a class="site-home" th:href="@{/}" aria-label="GeoResQ home">
+                <img class="brand-mark" th:src="@{/images/georesq-logo.png}" width="32" height="32" alt="">
+                <span>GeoResQ</span>
+            </a>
+            <nav class="public-navigation" aria-label="Public information">
+                <a th:href="@{/}" th:attr="aria-current=${path == '/' ? 'page' : null}">Map</a>
+                <a th:href="@{/alerts}" th:attr="aria-current=${path == '/alerts' ? 'page' : (#strings.startsWith(path, '/alerts/') ? 'location' : null)}">Alerts</a>
+                <a th:href="@{/announcements}" th:attr="aria-current=${path == '/announcements' ? 'page' : null}">Safety announcements</a>
+            </nav>
+            <a class="site-account" sec:authorize="isAuthenticated()" th:href="@{/account}"
+               th:attr="aria-current=${path == '/account' ? 'page' : (#strings.startsWith(path, '/account/') ? 'location' : null)}">Account</a>
+            <a class="site-account" sec:authorize="isAnonymous()" th:href="@{/login}"
+               th:attr="aria-current=${path == '/login' ? 'page' : (path == '/register' ? 'location' : null)}">Sign in</a>
+        </div>
+    </header>
+    <div class="site-frame" th:classappend="${#authorization.expression('isAnonymous()') ? 'public-frame' : ''}">
+        <aside class="workspace-sidebar" sec:authorize="isAuthenticated()">
+            <button class="workspace-toggle" type="button" aria-expanded="false" aria-controls="workspace-menu" hidden>
+                <span>Workspace menu</span>
+                <span class="menu-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="workspace-menu" class="workspace-menu">
+                <nav aria-label="Your work">
+                    <p class="menu-heading" sec:authorize="hasRole('ADMIN')">Operations</p>
+                    <p class="menu-heading" sec:authorize="!hasRole('ADMIN')">Workspace</p>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}"
+                       th:attr="aria-current=${path == '/admin/dashboard' ? 'page' : null}">Admin dashboard</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/requests}"
+                       th:attr="aria-current=${path == '/requests' ? 'page' : (#strings.startsWith(path, '/requests/') ? 'location' : null)}">All requests</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/missions/admin/queue}"
+                       th:attr="aria-current=${dispatch ? 'page' : null}">Dispatch queue</a>
+                    <a sec:authorize="hasRole('CITIZEN')" th:href="@{/requests}"
+                       th:attr="aria-current=${path == '/requests' ? 'page' : (#strings.startsWith(path, '/requests/') ? 'location' : null)}">My requests</a>
+                    <a sec:authorize="hasRole('RESCUE_TEAM')" th:href="@{/teams/me}"
+                       th:attr="aria-current=${path == '/teams/me' or path == '/teams' ? 'page' : (#strings.startsWith(path, '/teams/') ? 'location' : null)}">My team</a>
+                    <a th:href="@{/missions}"
+                       th:attr="aria-current=${path == '/missions' ? 'page' : (#strings.startsWith(path, '/missions/') and !dispatch ? 'location' : null)}">Missions</a>
+                </nav>
+                <nav sec:authorize="hasRole('ADMIN')" aria-label="Admin tools">
+                    <p class="menu-heading">Management</p>
+                    <a th:href="@{/admin/alerts}"
+                       th:attr="aria-current=${path == '/admin/alerts' ? 'page' : (#strings.startsWith(path, '/admin/alerts/') ? 'location' : null)}">Manage disaster alerts</a>
+                    <a th:href="@{/admin/announcements}"
+                       th:attr="aria-current=${path == '/admin/announcements' ? 'page' : (#strings.startsWith(path, '/admin/announcements/') ? 'location' : null)}">Manage safety announcements</a>
+                    <a th:href="@{/admin/teams}"
+                       th:attr="aria-current=${path == '/admin/teams' ? 'page' : (#strings.startsWith(path, '/admin/teams/') ? 'location' : null)}">Review rescue teams</a>
+                    <a th:href="@{/admin/users}" th:attr="aria-current=${path == '/admin/users' ? 'page' : null}">View users</a>
+                </nav>
+            </div>
+        </aside>
+        <div class="site-content">
+            <main id="main-content" th:replace="${content}"></main>
+            <footer class="site-footer">
+                <span>GeoResQ · Academic prototype</span>
+                <span>In an emergency in Bangladesh, call <a href="tel:999">999</a>.</span>
+            </footer>
+        </div>
+    </div>
+    <script sec:authorize="isAuthenticated()" th:src="@{/js/workspace-menu.js}" defer></script>
+</body>
+</html>

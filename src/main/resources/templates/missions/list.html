@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Rescue missions', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <section class="panel">
+        <div class="panel-head">
+            <h1>Rescue missions</h1>
+            <p class="intro">Track active assignments, status progress, and mission chat.</p>
+        </div>
+        <div th:if="${successMessage}" class="notice notice-success" role="status" th:text="${successMessage}">Success</div>
+        <p th:if="${#lists.isEmpty(missions)}" class="empty-state">No missions found.</p>
+        <div th:if="${!#lists.isEmpty(missions)}" class="card-grid">
+            <article th:each="m : ${missions}" class="panel-item">
+                <div class="item-header">
+                    <h2 th:text="${'Mission #' + m.id + ' · ' + #strings.capitalize(#strings.replace(#strings.toLowerCase(m.category.name()), '_', ' '))}"></h2>
+                    <span th:replace="~{layout/components :: status(${m.status})}"></span>
+                </div>
+                <p class="item-meta" th:text="'Citizen: ' + ${m.citizenName} + ' · Team: ' + ${m.teamName}">Citizen · Team</p>
+                <div class="actions">
+                    <a th:href="@{/missions/{id}(id=${m.id})}">View mission</a>
+                    <a th:href="@{/missions/{id}/chat(id=${m.id})}">Open chat</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

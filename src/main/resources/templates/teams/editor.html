@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page(${team == null ? 'Register your team' : 'Edit team profile'}, ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <a th:replace="~{layout/components :: back('Back to my team', @{/teams/me})}"></a>
+    <h1 th:text="${team == null ? 'Register your team' : 'Edit team profile'}"></h1>
+    <p class="intro">Enter the team's contact details and the coordinates of its usual base.</p>
+    <div th:replace="~{teams/fragments :: messages}"></div>
+    <p th:if="${team != null and feedback != null}">
+        <a th:href="@{/teams/{id}/edit(id=${team.id})}">Reload latest profile</a>
+    </p>
+
+    <form class="auth-form form-panel" method="post" th:object="${teamProfile}"
+          th:action="${team == null} ? @{/teams/register} : @{/teams/{id}/edit(id=${team.id})}">
+        <input th:if="${team != null}" type="hidden" name="version" th:value="${editVersion}">
+        <div class="field">
+            <label for="name">Team name</label>
+            <input type="text" th:field="*{name}" autocomplete="organization" maxlength="120" required
+                   th:attr="aria-invalid=${#fields.hasErrors('name')},
+                            aria-describedby=${#fields.hasErrors('name') ? 'team-name-error' : null}">
+            <p class="field-error" id="team-name-error" th:errors="*{name}"></p>
+        </div>
+        <div class="field">
+            <label for="contact">Contact phone or email</label>
+            <input type="text" th:field="*{contact}" maxlength="120" required
+                   th:attr="aria-invalid=${#fields.hasErrors('contact')},
+                            aria-describedby=${#fields.hasErrors('contact') ? 'team-contact-error' : null}">
+            <p class="field-error" id="team-contact-error" th:errors="*{contact}"></p>
+        </div>
+        <fieldset class="coordinate-fields" aria-describedby="coordinate-hint">
+            <legend>Base location</legend>
+            <p class="field-hint" id="coordinate-hint">Use decimal degrees with up to six decimal places.</p>
+            <div class="coordinate-inputs">
+                <div class="field">
+                    <label for="baseLatitude">Latitude</label>
+                    <input type="number" th:field="*{baseLatitude}" min="-90" max="90" step="0.000001" required
+                           th:attr="aria-invalid=${#fields.hasErrors('baseLatitude')},
+                                    aria-describedby=${#fields.hasErrors('baseLatitude') ? 'team-latitude-error' : null}">
+                    <p class="field-error" id="team-latitude-error" th:errors="*{baseLatitude}"></p>
+                </div>
+                <div class="field">
+                    <label for="baseLongitude">Longitude</label>
+                    <input type="number" th:field="*{baseLongitude}" min="-180" max="180" step="0.000001" required
+                           th:attr="aria-invalid=${#fields.hasErrors('baseLongitude')},
+                                    aria-describedby=${#fields.hasErrors('baseLongitude') ? 'team-longitude-error' : null}">
+                    <p class="field-error" id="team-longitude-error" th:errors="*{baseLongitude}"></p>
+                </div>
+            </div>
+        </fieldset>
+        <button class="primary-action" type="submit"
+                th:text="${team == null or team.verification.name() == 'REJECTED' ? 'Submit for review' : 'Save profile'}"></button>
+    </form>
+</main>
+</body>
+</html>

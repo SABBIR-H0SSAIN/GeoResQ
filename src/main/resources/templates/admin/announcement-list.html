@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/site :: page('Manage safety announcements', ~{::main}, ~{})}">
+<body>
+<main class="page" id="main-content">
+    <section class="panel">
+        <div class="page-title">
+            <h1>Manage safety announcements</h1>
+            <a class="button" th:href="@{/admin/announcements/new}">New safety announcement</a>
+        </div>
+        <div th:replace="~{teams/fragments :: messages}"></div>
+        <p class="empty-state" th:if="${#lists.isEmpty(items)}">No safety announcements yet.</p>
+        <article class="panel-item stack" th:each="item : ${items}">
+            <div class="item-header">
+                <h2 th:text="${item.title}"></h2>
+                <span th:replace="~{layout/components :: status(${item.published ? 'PUBLISHED' : 'DRAFT'})}"></span>
+            </div>
+            <div class="actions">
+                <a class="button-secondary" th:href="@{/admin/announcements/{id}/edit(id=${item.id})}">Edit</a>
+            </div>
+            <details>
+                <summary>Delete safety announcement</summary>
+                <form th:action="@{/admin/announcements/{id}/delete(id=${item.id})}" method="post">
+                    <button class="secondary-action danger-action" type="submit">Confirm deletion</button>
+                </form>
+            </details>
+        </article>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Admin dashboard', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <div class="page-title">
+        <div class="panel-head">
+            <h1>Admin dashboard</h1>
+            <p class="intro">Review incoming requests, track missions, and manage public updates.</p>
+        </div>
+        <a class="button" th:href="@{/missions/admin/queue}">Open dispatch queue</a>
+    </div>
+
+    <section class="dashboard-section">
+        <h2>Rescue operations</h2>
+        <div class="metric-grid">
+            <a class="panel-item metric" th:href="@{/requests}">
+                <span class="metric-value" th:text="${summary.pendingRequests}">0</span>
+                <span class="metric-label">Pending emergency requests</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/missions}">
+                <span class="metric-value" th:text="${summary.activeMissions}">0</span>
+                <span class="metric-label">Active missions</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/missions}">
+                <span class="metric-value" th:text="${summary.completedMissions}">0</span>
+                <span class="metric-label">Completed missions</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/teams}">
+                <span class="metric-value" th:text="${summary.verifiedTeams + ' / ' + summary.pendingTeams}">0 / 0</span>
+                <span class="metric-label">Verified / pending teams</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Public information</h2>
+        <div class="metric-grid">
+            <a class="panel-item metric" th:href="@{/admin/alerts}">
+                <span class="metric-value" th:text="${summary.activeAlerts}">0</span>
+                <span class="metric-label">Active alerts</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/alerts}">
+                <span class="metric-value" th:text="${summary.draftAlerts + ' / ' + summary.resolvedAlerts}">0 / 0</span>
+                <span class="metric-label">Draft / resolved alerts</span>
+            </a>
+            <a class="panel-item metric" th:href="@{/admin/announcements}">
+                <span class="metric-value" th:text="${summary.publishedAnnouncements}">0</span>
+                <span class="metric-label">Published announcements</span>
+            </a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

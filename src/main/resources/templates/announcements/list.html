@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Safety announcements', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <div class="page-title">
+        <h1>Safety announcements</h1>
+    </div>
+    <p th:if="${#lists.isEmpty(announcements)}" class="empty-state">No safety announcements published yet.</p>
+    <div class="stack" th:unless="${#lists.isEmpty(announcements)}">
+        <article class="panel-item" th:each="item : ${announcements}" th:id="${'announcement-' + item.id}" tabindex="-1">
+            <div class="item-header">
+                <h2 th:text="${item.title}"></h2>
+                <span th:replace="~{layout/components :: status(${item.priority})}"></span>
+            </div>
+            <p class="long-text" th:text="${item.body}"></p>
+        </article>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Sign in', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page entry-page">
+    <h1>Sign in</h1>
+
+    <p class="notice notice-success" role="status" th:if="${param.registered}">Account created. You can now sign in.</p>
+    <p class="notice notice-success" role="status" th:if="${param.logout}">You’ve signed out.</p>
+    <p class="notice notice-error" role="alert" th:if="${param.error}">Email or password is incorrect.</p>
+
+    <form class="auth-form form-panel" method="post" th:action="@{/login}">
+        <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="primary-action" type="submit">Sign in</button>
+    </form>
+
+    <p class="alternate">New to GeoResQ? <a th:href="@{/register}">Create an account</a></p>
+</main>
+</body>
+</html>

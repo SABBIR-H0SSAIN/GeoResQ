@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Review rescue team', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <a th:replace="~{layout/components :: back('Back to team review', @{/admin/teams})}"></a>
+    <h1>Review rescue team</h1>
+    <div th:replace="~{teams/fragments :: messages}"></div>
+    <dl th:replace="~{teams/fragments :: details(${team})}"></dl>
+    <form class="team-actions" method="post" th:if="${team.verification.name() == 'PENDING'}"
+          th:action="@{/admin/teams/{id}/verification(id=${team.id})}">
+        <input type="hidden" name="version" th:value="${team.version}">
+        <button class="primary-action" type="submit" name="verification" value="VERIFIED">Approve team</button>
+        <button class="secondary-action danger-action" type="submit" name="verification" value="REJECTED">Reject team</button>
+    </form>
+</main>
+</body>
+</html>

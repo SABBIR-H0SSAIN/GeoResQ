@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Active disaster alerts', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <div class="page-title">
+        <h1>Active disaster alerts</h1>
+        <a class="button-secondary" th:href="@{/}">View disaster map</a>
+    </div>
+    <p th:if="${#lists.isEmpty(alerts)}" class="empty-state">No active disaster alerts at this time.</p>
+    <div class="card-grid" th:unless="${#lists.isEmpty(alerts)}">
+        <article class="panel-item" th:each="alert : ${alerts}">
+            <div class="item-header">
+                <h2><a th:href="@{/alerts/{id}(id=${alert.id})}" th:text="${alert.title}"></a></h2>
+                <span th:replace="~{layout/components :: status(${alert.severity})}"></span>
+            </div>
+            <p class="item-meta" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(alert.disasterType.name()), '_', ' '))}"></p>
+            <p class="long-text" th:text="${alert.description}"></p>
+        </article>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Access denied', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <section class="panel">
+        <h1>Access denied</h1>
+        <p>Your account doesn’t have access to this page.</p>
+        <div class="actions">
+            <a class="button" th:href="@{/}">Go to the public map</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

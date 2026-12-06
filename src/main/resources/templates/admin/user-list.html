@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('User accounts', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <section class="panel">
+        <h1>User accounts</h1>
+        <article class="panel-item" th:each="account : ${accounts}">
+            <div class="item-header">
+                <h2 th:text="${account.fullName}"></h2>
+                <span th:replace="~{layout/components :: status(${account.enabled ? 'ENABLED' : 'DISABLED'})}"></span>
+            </div>
+            <p class="item-meta" th:text="${account.email}"></p>
+            <p th:text="${#strings.replace(#strings.listJoin(account.roles, ', '), '_', ' ')}"></p>
+        </article>
+    </section>
+</main>
+</body>
+</html>

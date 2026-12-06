@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/site :: page(${itemId == null ? 'New disaster alert' : 'Edit disaster alert'}, ~{::main}, ~{})}">
+<body>
+<main class="page page-narrow" id="main-content">
+    <a th:replace="~{layout/components :: back('Back to disaster alerts', @{/admin/alerts})}"></a>
+    <h1 th:text="${(itemId == null ? 'New ' : 'Edit ') + 'disaster alert'}"></h1>
+    <div th:replace="~{teams/fragments :: messages}"></div>
+    <form class="auth-form form-panel" method="post" th:object="${draft}"
+          th:action="${itemId == null} ? @{/admin/alerts} : @{/admin/alerts/{id}/edit(id=${itemId})}">
+        <input th:if="${itemId != null}" type="hidden" name="version" th:value="${editVersion}">
+        <label class="field">
+            <span>Title</span>
+            <input type="text" th:field="*{title}" maxlength="160" required>
+            <small class="field-error" th:errors="*{title}"></small>
+        </label>
+        <label class="field">
+            <span>Disaster type</span>
+            <select th:field="*{disasterType}" required>
+                <option value="">Choose an option</option>
+                <option th:each="option : ${disasterTypeOptions}" th:value="${option}"
+                        th:text="${#strings.replace(option.name(), '_', ' ')}"></option>
+            </select>
+            <small class="field-error" th:errors="*{disasterType}"></small>
+        </label>
+        <label class="field">
+            <span>Severity</span>
+            <select th:field="*{severity}" required>
+                <option value="">Choose an option</option>
+                <option th:each="option : ${severityOptions}" th:value="${option}"
+                        th:text="${#strings.replace(option.name(), '_', ' ')}"></option>
+            </select>
+            <small class="field-error" th:errors="*{severity}"></small>
+        </label>
+        <label class="field">
+            <span>Description and safety guidance</span>
+            <textarea th:field="*{description}" rows="4" maxlength="2000" required></textarea>
+            <small class="field-error" th:errors="*{description}"></small>
+        </label>
+        <label class="field">
+            <span>Zone shape</span>
+            <select th:field="*{zoneType}" required>
+                <option value="">Choose an option</option>
+                <option th:each="option : ${zoneTypeOptions}" th:value="${option}"
+                        th:text="${#strings.replace(option.name(), '_', ' ')}"></option>
+            </select>
+            <small class="field-error" th:errors="*{zoneType}"></small>
+        </label>
+        <fieldset class="coordinate-fields">
+            <legend>Alert center</legend>
+            <div class="coordinate-inputs">
+                <label class="field">
+                    <span>Latitude</span>
+                    <input type="number" th:field="*{centerLatitude}" min="-90" max="90" step="0.000001" required>
+                    <small class="field-error" th:errors="*{centerLatitude}"></small>
+                </label>
+                <label class="field">
+                    <span>Longitude</span>
+                    <input type="number" th:field="*{centerLongitude}" min="-180" max="180" step="0.000001" required>
+                    <small class="field-error" th:errors="*{centerLongitude}"></small>
+                </label>
+            </div>
+        </fieldset>
+        <label class="field">
+            <span>Radius or half-side (meters)</span>
+            <input type="number" th:field="*{radiusMeters}" min="0" step="any" required>
+            <small class="field-error" th:errors="*{radiusMeters}"></small>
+        </label>
+        <label class="field">
+            <span>Warning buffer (meters)</span>
+            <input type="number" th:field="*{warningBufferMeters}" min="0" step="any" required>
+            <small class="field-error" th:errors="*{warningBufferMeters}"></small>
+        </label>
+        <button class="primary-action" type="submit">Save disaster alert</button>
+    </form>
+</main>
+</body>
+</html>

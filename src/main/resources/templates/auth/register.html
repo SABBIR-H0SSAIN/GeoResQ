@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Create an account', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page entry-page">
+    <h1>Create an account</h1>
+    <p class="intro">Register as a citizen or a rescue team.</p>
+    <p class="notice notice-error" role="alert" th:if="${registrationError}" th:text="${registrationError}"></p>
+
+    <form class="auth-form form-panel" method="post" th:action="@{/register}" th:object="${registration}">
+        <div class="field">
+            <label for="fullName">Full name</label>
+            <input type="text" th:field="*{fullName}" autocomplete="name" maxlength="120"
+                   th:attr="aria-invalid=${#fields.hasErrors('fullName')}, aria-describedby=${#fields.hasErrors('fullName') ? 'full-name-error' : null}" required>
+            <p id="full-name-error" class="field-error" th:errors="*{fullName}"></p>
+        </div>
+        <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" th:field="*{email}" autocomplete="email" maxlength="254"
+                   th:attr="aria-invalid=${#fields.hasErrors('email')}, aria-describedby=${#fields.hasErrors('email') ? 'email-error' : null}" required>
+            <p id="email-error" class="field-error" th:errors="*{email}"></p>
+        </div>
+        <div class="field">
+            <label for="phone">Phone <span class="optional">(optional)</span></label>
+            <input type="tel" th:field="*{phone}" autocomplete="tel" maxlength="32"
+                   th:attr="aria-invalid=${#fields.hasErrors('phone')}, aria-describedby=${#fields.hasErrors('phone') ? 'phone-error' : null}">
+            <p id="phone-error" class="field-error" th:errors="*{phone}"></p>
+        </div>
+        <div class="field">
+            <label for="role">Account type</label>
+            <select th:field="*{role}" th:attr="aria-invalid=${#fields.hasErrors('role')}, aria-describedby=${#fields.hasErrors('role') ? 'role-error' : null}" required>
+                <option value="">Select an account type</option>
+                <option value="CITIZEN">Citizen</option>
+                <option value="RESCUE_TEAM">Rescue team</option>
+            </select>
+            <p id="role-error" class="field-error" th:errors="*{role}"></p>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8"
+                   maxlength="72" th:attr="aria-invalid=${#fields.hasErrors('password')}, aria-describedby=${#fields.hasErrors('password') ? 'password-hint password-error' : 'password-hint'}" required>
+            <p id="password-hint" class="field-hint">Use at least 8 characters.</p>
+            <p id="password-error" class="field-error" th:errors="*{password}"></p>
+        </div>
+        <button class="primary-action" type="submit">Create account</button>
+    </form>
+
+    <p class="alternate">Already registered? <a th:href="@{/login}">Sign in</a></p>
+</main>
+</body>
+</html>

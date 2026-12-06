@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/site :: page('Manage disaster alerts', ~{::main}, ~{})}">
+<body>
+<main class="page" id="main-content">
+    <section class="panel">
+        <div class="page-title">
+            <h1>Manage disaster alerts</h1>
+            <a class="button" th:href="@{/admin/alerts/new}">New disaster alert</a>
+        </div>
+        <div th:replace="~{teams/fragments :: messages}"></div>
+        <p class="empty-state" th:if="${#lists.isEmpty(items)}">No disaster alerts yet.</p>
+        <article class="panel-item stack" th:each="item : ${items}">
+            <div class="item-header">
+                <h2 th:text="${item.title}"></h2>
+                <span th:replace="~{layout/components :: status(${item.status})}"></span>
+            </div>
+            <div class="actions">
+                <a class="button-secondary" th:unless="${item.status.name() == 'RESOLVED'}" th:href="@{/admin/alerts/{id}/edit(id=${item.id})}">Edit</a>
+            <form th:if="${item.status.name() == 'DRAFT'}" th:action="@{/admin/alerts/{id}/publish(id=${item.id})}" method="post">
+                <input type="hidden" name="version" th:value="${item.version}">
+                <button class="button" type="submit">Publish</button>
+            </form>
+            <form th:if="${item.status.name() == 'ACTIVE'}" th:action="@{/admin/alerts/{id}/resolve(id=${item.id})}" method="post">
+                <input type="hidden" name="version" th:value="${item.version}">
+                <button class="button-secondary" type="submit">Resolve</button>
+            </form>
+            </div>
+            <details>
+                <summary>Delete disaster alert</summary>
+                <form th:action="@{/admin/alerts/{id}/delete(id=${item.id})}" method="post">
+                    <button class="secondary-action danger-action" type="submit">Confirm deletion</button>
+                </form>
+            </details>
+        </article>
+    </section>
+</main>
+</body>
+</html>

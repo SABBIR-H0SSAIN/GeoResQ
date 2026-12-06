@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/site :: page('Emergency requests', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page">
+    <section class="panel">
+        <div class="page-title">
+            <h1>Emergency requests</h1>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/requests/new}" class="button">New request</a>
+        </div>
+        <div th:if="${successMessage}" class="notice notice-success" role="status" th:text="${successMessage}">Success</div>
+        <p th:if="${#lists.isEmpty(requests)}" class="empty-state">No emergency requests found.</p>
+        <div th:if="${!#lists.isEmpty(requests)}" class="card-grid">
+            <article th:each="req : ${requests}" class="panel-item">
+                <div class="item-header">
+                    <h2 th:text="${'#' + req.id + ' · ' + #strings.capitalize(#strings.replace(#strings.toLowerCase(req.category.name()), '_', ' '))}"></h2>
+                    <span th:replace="~{layout/components :: status(${req.status})}"></span>
+                </div>
+                <p th:text="${req.description}">Description</p>
+                <p class="item-meta" th:text="${req.peopleCount} + ' people · ' + ${req.latitude} + ', ' + ${req.longitude}"></p>
+                <div>
+                    <a th:href="@{/requests/{id}(id=${req.id})}">View request</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

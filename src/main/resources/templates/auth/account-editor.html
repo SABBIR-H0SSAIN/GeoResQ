@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/site :: page('Edit account details', ~{::main}, ~{})}">
+<body>
+<main id="main-content" class="page page-narrow">
+    <a th:replace="~{layout/components :: back('Back to account', @{/account})}"></a>
+    <h1>Edit account details</h1>
+    <form class="auth-form form-panel" method="post" th:action="@{/account/edit}" th:object="${profile}">
+        <label class="field">
+            <span>Full name</span>
+            <input type="text" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
+            <small class="field-error" th:errors="*{fullName}"></small>
+        </label>
+        <label class="field">
+            <span>Phone (optional)</span>
+            <input type="tel" th:field="*{phone}" autocomplete="tel" maxlength="32">
+            <small class="field-error" th:errors="*{phone}"></small>
+        </label>
+        <button class="primary-action" type="submit">Save account details</button>
+    </form>
+</main>
+</body>
+</html>

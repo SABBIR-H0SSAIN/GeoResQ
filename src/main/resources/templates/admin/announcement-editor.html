@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/site :: page(${itemId == null ? 'New safety announcement' : 'Edit safety announcement'}, ~{::main}, ~{})}">
+<body>
+<main class="page page-narrow" id="main-content">
+    <a th:replace="~{layout/components :: back('Back to safety announcements', @{/admin/announcements})}"></a>
+    <h1 th:text="${(itemId == null ? 'New ' : 'Edit ') + 'safety announcement'}"></h1>
+    <div th:replace="~{teams/fragments :: messages}"></div>
+    <form class="auth-form form-panel" method="post" th:object="${draft}"
+          th:action="${itemId == null} ? @{/admin/announcements} : @{/admin/announcements/{id}/edit(id=${itemId})}">
+        <label class="field">
+            <span>Title</span>
+            <input type="text" th:field="*{title}" maxlength="160" required>
+            <small class="field-error" th:errors="*{title}"></small>
+        </label>
+        <label class="field">
+            <span>Safety instructions</span>
+            <textarea th:field="*{body}" rows="4" maxlength="2000" required></textarea>
+            <small class="field-error" th:errors="*{body}"></small>
+        </label>
+        <label class="field">
+            <span>Priority</span>
+            <select th:field="*{priority}" required>
+                <option value="">Choose an option</option>
+                <option th:each="option : ${priorityOptions}" th:value="${option}"
+                        th:text="${#strings.replace(option.name(), '_', ' ')}"></option>
+            </select>
+            <small class="field-error" th:errors="*{priority}"></small>
+        </label>
+        <label class="publish-option"><input type="checkbox" th:field="*{published}"> Publish publicly</label>
+        <button class="primary-action" type="submit">Save safety announcement</button>
+    </form>
+</main>
+</body>
+</html>

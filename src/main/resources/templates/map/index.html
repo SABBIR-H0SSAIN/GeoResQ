@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/site :: page('Disaster map', ~{::main}, ~{::mapStyles})}">
+<head>
+    <link th:fragment="mapStyles" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<main id="main-content" class="page">
+    <div class="page-title">
+        <div class="panel-head">
+            <h1>Disaster map</h1>
+            <p id="location-status" class="intro" role="status">Showing public alerts and safety information.</p>
+        </div>
+        <div class="actions">
+            <button id="recheck-btn" type="button" class="button-secondary">Check my location</button>
+            <a sec:authorize="hasRole('CITIZEN')" class="button" th:href="@{/requests/new}">New request</a>
+        </div>
+    </div>
+    <div id="nearby-banner" class="notice" role="alert" hidden></div>
+
+    <div class="map-layout">
+        <section class="map-panel" aria-label="Disaster and incident map">
+            <div id="alert-map"></div>
+            <div class="map-caption">
+                <span class="legend-item">Disaster alert zone</span>
+                <span class="legend-item legend-incident">Approximate incident area</span>
+                <p id="map-status" role="status"></p>
+            </div>
+            <span sec:authorize="hasRole('ADMIN')" data-incident-endpoint
+                  th:attr="data-url=@{/api/v1/admin/map/emergency-requests}"></span>
+            <span sec:authorize="hasRole('RESCUE_TEAM')" data-incident-endpoint
+                  th:attr="data-url=@{/api/v1/missions/mine/map}"></span>
+        </section>
+
+        <div class="map-updates">
+            <section class="panel-item stack">
+                <div class="section-heading">
+                    <h2>Active alerts</h2>
+                    <a th:href="@{/alerts}">View all alerts</a>
+                </div>
+                <p th:if="${#lists.isEmpty(alerts)}" class="muted">No active disaster alerts right now.</p>
+                <div th:unless="${#lists.isEmpty(alerts)}">
+                    <article th:each="alert : ${alerts}">
+                        <div class="item-header">
+                            <h3><a th:href="@{/alerts/{id}(id=${alert.id})}" th:text="${alert.title}"></a></h3>
+                            <span th:replace="~{layout/components :: status(${alert.severity})}"></span>
+                        </div>
+                        <p class="item-meta" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(alert.disasterType.name()), '_', ' '))}"></p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="panel-item stack">
+                <div class="section-heading">
+                    <h2>Safety announcements</h2>
+                    <a th:href="@{/announcements}">All announcements</a>
+                </div>
+                <p th:if="${#lists.isEmpty(announcements)}" class="muted">No safety announcements published.</p>
+                <div th:unless="${#lists.isEmpty(announcements)}">
+                    <article th:each="item : ${announcements}">
+                        <div class="item-header">
+                            <h3><a th:href="@{/announcements} + ${'#announcement-' + item.id}" th:text="${item.title}"></a></h3>
+                            <span th:replace="~{layout/components :: status(${item.priority})}"></span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script th:inline="javascript">
+        const activeAlerts = /*[[${alerts}]]*/ [];
+        const incidentAreas = /*[[${incidentAreas}]]*/ [];
+        const nearbyUrl = /*[[@{/api/v1/public/alerts/nearby}]]*/ '';
+    </script>
+    <script th:src="@{/js/disaster-map.js}" defer></script>
+</main>
+</body>
+</html>
